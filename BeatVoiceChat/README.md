@@ -13,7 +13,7 @@
 [**🇪🇸 Español**](#lang-es) &nbsp;|&nbsp;
 [**🇰🇷 한국어**](#lang-ko)
 
-<sub>Standalone multiplayer voice chat add-on for <b>Beat Saber 1.40.8 & 1.47.0</b> (MIT License — Pre-release / Test Period).<br/>Works with <b>BeatTogether</b> + <b>MultiplayerCore</b> (with or without BeatSaberPlus). No external server required.</sub>
+<sub>Standalone multiplayer voice chat add-on for <b>Beat Saber 1.29.1, 1.34.2, 1.37.0, 1.39.1, 1.40.8, 1.42.0, 1.44.1 & 1.47.0</b> (MIT License — Pre-release / Test Period).<br/>Works with <b>BeatTogether</b> + <b>MultiplayerCore</b> (with or without BeatSaberPlus). No external server required.</sub>
 
 </div>
 
@@ -30,14 +30,12 @@
 - **100% Compatible with Standard BeatTogether:** Players who do **not** have `BeatVoiceChat` installed can still join and play with you normally (their client safely ignores unknown voice packets). Everyone who has `BeatVoiceChat` installed can talk and hear each other.
 
 ### What You Need
-- **[BSManager](https://github.com/Zagrios/bs-manager)** (recommended) on **Beat Saber `1.40.8`** or **`1.47.0`**.
+- **[BSManager](https://github.com/Zagrios/bs-manager)** (recommended) on **Beat Saber `1.29.1`, `1.34.2`, `1.37.0`, `1.39.1`, `1.40.8`, `1.42.0`, `1.44.1`, or `1.47.0`**.
 - Required dependencies: **BSIPA**, **SiraUtil**, **BeatSaberMarkupLanguage (BSML)**, **MultiplayerCore** (and **BeatTogether** for community servers — `.zip`s are also included in the release).
 
 ### Step 1 — Install via BSManager (Drag & Drop)
 1. Go to [**Releases**](https://github.com/Vortex85190/BeatVoiceChat/releases/tag/v1.0.0-test.1).
-2. Download the `.zip` matching your Beat Saber version:
-   - **`BeatVoiceChat-BS1.47.0.zip`** (for Beat Saber `1.47.0`)
-   - **`BeatVoiceChat-BS1.40.8.zip`** (for Beat Saber `1.40.8`)
+2. Download the `.zip` matching your Beat Saber version (`BeatVoiceChat-BS1.29.1.zip` through `BeatVoiceChat-BS1.47.0.zip`).
 3. Open **BSManager**, select your Beat Saber instance, and **drag & drop the `.zip` directly onto the BSManager window**.
 
 ### Step 2 — Configure Devices & Per-Player Controls
@@ -59,14 +57,12 @@
 - **100 % compatible BeatTogether d'origine :** Les joueurs qui n'ont **pas** `BeatVoiceChat` peuvent quand même se connecter et jouer avec vous normalement (leurs clients ignorent simplement les paquets audio). Tous ceux qui ont `BeatVoiceChat` s'entendent et se parlent.
 
 ### Prérequis
-- **[BSManager](https://github.com/Zagrios/bs-manager)** sur **Beat Saber `1.40.8`** ou **`1.47.0`**.
+- **[BSManager](https://github.com/Zagrios/bs-manager)** sur **Beat Saber `1.29.1`, `1.34.2`, `1.37.0`, `1.39.1`, `1.40.8`, `1.42.0`, `1.44.1` ou `1.47.0`**.
 - Dépendances : **BSIPA**, **SiraUtil**, **BeatSaberMarkupLanguage (BSML)**, **MultiplayerCore** (et **BeatTogether** pour les serveurs communautaires — les `.zip` sont aussi fournis dans la release).
 
 ### Étape 1 — Installation avec BSManager (Glisser-Déposer)
 1. Allez dans [**Releases**](https://github.com/Vortex85190/BeatVoiceChat/releases/tag/v1.0.0-test.1).
-2. Téléchargez le `.zip` correspondant à votre version :
-   - **`BeatVoiceChat-BS1.47.0.zip`** (Beat Saber `1.47.0`)
-   - **`BeatVoiceChat-BS1.40.8.zip`** (Beat Saber `1.40.8`)
+2. Téléchargez le `.zip` correspondant à votre version (`BeatVoiceChat-BS1.29.1.zip` jusqu'à `BeatVoiceChat-BS1.47.0.zip`).
 3. Ouvrez **BSManager** et **glissez-déposez directement le `.zip` sur la fenêtre de BSManager**.
 
 ### Étape 2 — Réglages Périphériques & Par Joueur
