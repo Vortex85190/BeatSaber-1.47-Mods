@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/bsmg/BSIPA-MetadataFileSchema/master/Schema.json",
+  "id": "BeatVoiceChat",
+  "name": "BeatVoiceChat",
+  "author": "Vortex",
+  "version": "1.0.0",
+  "description": "In-game multiplayer voice chat for Beat Saber 1.47.0 with per-player volume, mute, and microphone device selection.",
+  "gameVersion": "1.47.0",
+  "dependsOn": {
+    "BSIPA": "^4.3.0",
+    "SiraUtil": "^3.1.0",
+    "BeatSaberMarkupLanguage": "^1.12.0",
+    "MultiplayerCore": "^1.6.0"
+  }
+}

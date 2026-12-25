@@ -1,0 +1,56 @@
+<settings-container xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                    xsi:noNamespaceSchemaLocation="https://monkeymanboy.github.io/BSML-Docs/BSMLSchema.xsd">
+  <toggle-setting text="Activer le Chat Vocal"
+                  value="enabled"
+                  apply-on-change="true" />
+
+  <dropdown-list-setting text="Périphérique Microphone"
+                         value="mic-device"
+                         options="mic-options"
+                         apply-on-change="true" />
+
+  <toggle-setting text="Couper mon micro (Mute)"
+                  value="self-muted"
+                  apply-on-change="true" />
+
+  <toggle-setting text="Mode Push-to-Talk (Touche V / Bouton Y)"
+                  hover-hint="Si désactivé, utilise la détection vocale automatique (VAD)."
+                  value="push-to-talk"
+                  apply-on-change="true" />
+
+  <slider-setting text="Seuil détection vocale (VAD)"
+                  value="vad-threshold"
+                  min="0.002"
+                  max="0.15"
+                  increment="0.002"
+                  apply-on-change="true" />
+
+  <slider-setting text="Gain du Microphone"
+                  value="mic-gain"
+                  min="0.2"
+                  max="3.0"
+                  increment="0.1"
+                  formatter="percent-formatter"
+                  apply-on-change="true" />
+
+  <slider-setting text="Volume Global Réception"
+                  value="master-volume"
+                  min="0.0"
+                  max="2.0"
+                  increment="0.05"
+                  formatter="percent-formatter"
+                  apply-on-change="true" />
+
+  <toggle-setting text="Mute tous les joueurs"
+                  value="mute-all-remote"
+                  apply-on-change="true" />
+
+  <horizontal spacing="4" pad-top="1">
+    <button text="Rafraîchir micros" on-click="refresh-mics" />
+    <button text="Rafraîchir joueurs" on-click="refresh-players" />
+  </horizontal>
+
+  <horizontal pad-top="1">
+    <text text="~mic-status-text" font-size="3.5" color="#7FD4FF" align="Center" />
+  </horizontal>
+</settings-container>

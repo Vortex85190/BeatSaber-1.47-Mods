@@ -28,6 +28,7 @@ Chaque dossier conserve sa licence d'origine (`LICENSE`) ainsi que les mentions 
 | **BeatSaberPlus** | [hardcpp/BeatSaberPlus](https://github.com/hardcpp/BeatSaberPlus) | MIT |
 | **BeatSaverVoting** | [Kylemc1413/BeatSaverVoting](https://github.com/Kylemc1413/BeatSaverVoting) | MIT |
 | **BeatTogether** | [BeatTogether/BeatTogether](https://github.com/BeatTogether/BeatTogether) | MIT |
+| **BeatVoiceChat** *(Chat vocal multi)* | Projet perso (Vortex85190) | MIT |
 | **BetterSongList** | [Kinsi55/BeatSaber_BetterSongList](https://github.com/Kinsi55/BeatSaber_BetterSongList) | MIT |
 | **BetterSongSearch** | [Kinsi55/BeatSaber_BetterSongSearch](https://github.com/Kinsi55/BeatSaber_BetterSongSearch) | MIT |
 | **BSAudioLink** | [Aeroluna/BSAudioLink](https://github.com/Aeroluna/BSAudioLink) | MIT |

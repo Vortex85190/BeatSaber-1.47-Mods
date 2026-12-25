@@ -1,0 +1,50 @@
+<vertical xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="https://monkeymanboy.github.io/BSML-Docs/BSMLSchema.xsd"
+          child-control-height="false"
+          pad="2"
+          spacing="1">
+  <horizontal>
+    <text text="Chat Vocal Multijoueur" font-size="4.5" color="#7FD4FF" align="Center" />
+  </horizontal>
+
+  <toggle-setting text="Couper mon micro (Mute)"
+                  value="self-muted"
+                  apply-on-change="true" />
+
+  <toggle-setting text="Mute tous les joueurs"
+                  value="mute-all-remote"
+                  apply-on-change="true" />
+
+  <slider-setting text="Volume Global Chat"
+                  value="master-volume"
+                  min="0.0"
+                  max="2.0"
+                  increment="0.05"
+                  formatter="percent-formatter"
+                  apply-on-change="true" />
+
+  <dropdown-list-setting text="Joueur"
+                         value="selected-player"
+                         options="player-options"
+                         apply-on-change="true" />
+
+  <toggle-setting text="Mute ce joueur"
+                  value="selected-player-muted"
+                  apply-on-change="true" />
+
+  <slider-setting text="Volume de ce joueur"
+                  value="selected-player-volume"
+                  min="0.0"
+                  max="2.0"
+                  increment="0.05"
+                  formatter="percent-formatter"
+                  apply-on-change="true" />
+
+  <horizontal spacing="3" pad-top="1">
+    <button text="Rafraîchir joueurs" on-click="refresh-players" />
+  </horizontal>
+
+  <horizontal pad-top="1">
+    <text text="~lobby-summary-text" font-size="3.2" color="#CCCCCC" align="Center" />
+  </horizontal>
+</vertical>
