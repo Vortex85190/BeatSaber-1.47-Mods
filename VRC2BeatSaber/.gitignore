@@ -1,0 +1,8 @@
+bin/
+obj/
+Refs/
+.vs/
+*.user
+*.zip
+*.pdb
+publicized/

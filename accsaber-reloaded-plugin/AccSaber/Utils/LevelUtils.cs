@@ -1,0 +1,651 @@
+﻿using AccSaber.API;
+using AccSaber.Consts;
+using AccSaber.Models;
+using AccSaber.Models.CacheModels;
+using AccSaber.UI.ViewControllers;
+using IPA.Utilities;
+using System;
+using System.Collections.Concurrent;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using Zenject;
+using System.Collections.Generic;
+using System.Collections;
+using UnityEngine;
+using AccSaber.Utils.Misc;
+using AccSaber.Utils.Safety;
+using AccSaber.Configuration;
+
+
+
+
+#if NEW_VERSION
+using System.Reflection;
+#else
+using BeatSaberMarkupLanguage;
+#endif
+
+namespace AccSaber.Utils
+{
+    internal class LevelUtils : IInitializable, IDisposable
+    {
+        public const string header = "custom_level_";
+
+        private static readonly AsyncLock OpenMapLock = new();
+        private static readonly object LoadWaiterLock = new();
+
+        private static readonly Regex FilenameStarRegex = new(@"filename\*=(?<charset>[\w-]+)''(?<name>[^\s;]+)");
+        private static readonly Regex FilenameRegex = new(@"(?<=filename="")[^""]+(?="")");
+
+        [Inject] private readonly MainFlowCoordinator _mainFlowCoordinator = null!;
+        [Inject] private readonly SoloFreePlayFlowCoordinator _soloCoordinator = null!;
+        [Inject] private readonly PlaylistUtils _playlistUtils = null!;
+        [Inject] private readonly AccsaberAPI _api = null!;
+        [Inject] private readonly SerializationHandler _serialHandler = null!;
+        [Inject] private readonly AccSaberLeaderboardViewController _leaderboardVC = null!;
+        [Inject] private readonly MainThreadDispatcher _threadDispatcher = null!;
+        [Inject] private readonly PlayerSocialLife _playerInfo = null!;
+        [Inject] private readonly PluginConfig _config = null!;
+
+        public event Action<string?>? StatusTextChanged;
+
+        public async void Initialize()
+        {
+            SongCore.Loader.SongsLoadedEvent += LoadWaiter;
+        }
+        public void Dispose()
+        {
+            SongCore.Loader.SongsLoadedEvent -= LoadWaiter;
+        }
+
+#if NEW_VERSION
+        private static void LoadWaiter(SongCore.Loader loader, ConcurrentDictionary<string, BeatmapLevel> maps)
+#else
+        private static void LoadWaiter(SongCore.Loader loader, ConcurrentDictionary<string, CustomPreviewBeatmapLevel> maps)
+#endif
+        {
+            lock (LoadWaiterLock)
+                Monitor.PulseAll(LoadWaiterLock);
+        }
+
+        private bool CheckForCustomPlaylist(string name)
+        {
+            string path = _config.CustomPlaylistPath.Length > 0 ? Path.Combine(ResourcePaths.CUSTOM_PLAYLISTS, _config.CustomPlaylistPath) : ResourcePaths.CUSTOM_PLAYLISTS;
+
+            if (!Directory.Exists(path))
+            {
+                Directory.CreateDirectory(path);
+                return false;
+            }
+
+            return Directory.GetFiles(path).Any(file => file.Contains(name));
+        }
+
+        internal IEnumerable<PlaylistUtils.PlaylistMapInfo> GetMapsUnplayed(APCategory type)
+        {
+            HashSet<Guid> playerScoreDiffIds = [.. (type == APCategory.Overall ? _serialHandler.PlayerScores : _serialHandler.CategoryPlayerScores[(int)type])
+                .Select(score => score.DifficultyId)];
+
+            IEnumerable<AccSaberBasicDifficulty> diffs = type == APCategory.Overall ? _serialHandler.CachedDifficulties :
+                _serialHandler.CachedDifficulties.Where(diff => diff.Category is not null && diff.Category.Value == type);
+
+            return GetMapsUnplayed_Internal(type, diffs.Where(diff => playerScoreDiffIds.Contains(diff.DifficultyId)));
+        }
+        private IEnumerable<PlaylistUtils.PlaylistMapInfo> GetMapsUnplayed_Internal(APCategory type, IEnumerable<AccSaberBasicDifficulty> playerDiffs)
+        {
+            HashSet<AccSaberBasicDifficulty> playerDiffSet = [.. playerDiffs];
+            IEnumerable<AccSaberBasicDifficulty> diffs;
+
+            if (type == APCategory.Overall)
+                diffs = _serialHandler.CachedDifficulties.Where(diff => !playerDiffSet.Contains(diff));
+            else
+                diffs = _serialHandler.CachedDifficulties.Where(diff => diff.Category is not null && diff.Category.Value == type && !playerDiffSet.Contains(diff));
+
+            return _playlistUtils.GetPlaylistData(diffs.Select(diff => diff.DifficultyId));
+        }
+        internal async Task<IEnumerable<PlaylistUtils.PlaylistMapInfo>?> GetMapsAp(APCategory type, string playerId, float apThreshold, ComparisonType comp)
+        {
+            if (comp == ComparisonType.NONE)
+                throw new ArgumentException("Comparison type cannot be none.");
+
+            IEnumerable<AccSaberBasicDifficulty>? scores = (await _api.GetMapsAboveThreshold(playerId, apThreshold, type))?.Cast<AccSaberBasicDifficulty>();
+
+            if (scores is null)
+                return null;
+
+            int scoreSize = scores.Count();
+
+            StatusTextChanged?.Invoke($"Found {scoreSize} {(scoreSize == 1 ? "map" : "maps")}.");
+
+            IEnumerable<Guid> ids = scores.Select(entry => entry.DifficultyId);
+
+            if ((comp & ComparisonType.LT) != 0)
+            {
+                HashSet<Guid> idSet = [.. ids];
+                ids = _serialHandler.CachedDifficulties.Where(diff => diff.Category == type && !idSet.Contains(diff.DifficultyId)).Select(diff => diff.DifficultyId);
+            }
+
+            List<PlaylistUtils.PlaylistMapInfo> outp = _playlistUtils.GetPlaylistData(ids);
+
+            if ((comp & ComparisonType.LT) != 0)
+                outp.AddRange(GetMapsUnplayed(type));
+
+            return outp;
+        }
+        internal IEnumerable<PlaylistUtils.PlaylistMapInfo> GetMapsAp(APCategory type, float apThreshold, ComparisonType comp)
+        {
+            if (comp == ComparisonType.NONE)
+                throw new ArgumentException("Comparison type cannot be none.");
+
+            List<AccSaberPlayerScore> scores = [.. _serialHandler.PlayerScores.Where(score => score.Category == type && comp.Compare<float>(score.AP, apThreshold))];
+            MyFloatComparer floatComp = new(comp.Invert());
+            scores.Sort((a, b) => floatComp.Compare(a.AP, b.AP));
+
+            IEnumerable<Guid> ids = scores.Select(entry => entry.DifficultyId);
+
+            List<PlaylistUtils.PlaylistMapInfo> outp = _playlistUtils.GetPlaylistData(ids);
+
+            if ((comp & ComparisonType.LT) != 0)
+                outp.AddRange(GetMapsUnplayed(type));
+
+            return outp;
+        }
+        internal async Task<IEnumerable<PlaylistUtils.PlaylistMapInfo>?> GetMapsAcc(APCategory type, string playerId, float accThreshold, ComparisonType comp)
+        {
+            if (comp == ComparisonType.NONE)
+                throw new ArgumentException("Comparison type cannot be none.");
+
+            string sort = (comp & ComparisonType.LT) != 0 ? "&sort=accuracy,desc" : "&sort=accuracy,asc";
+            AccSaberPagedContent<AccSaberLeaderboardEntry>? scores = await APIHandler.CallAPI_Json<AccSaberPagedContent<AccSaberLeaderboardEntry>>(string.Format(HelpfulPaths.APAPI_CATEGORY_SCORES, playerId, EnumUtils.CategoryToReloadedCategoryId(type), 0, 50) + sort, AccsaberAPI.Throttler);
+
+            _serialHandler.PlayerScores.Where(score => comp.Compare<float>(score.Accuracy, accThreshold)).Select(entry => entry.DifficultyId);
+
+            if (scores is null || scores.Content is null)
+                return null;
+
+            int scoreSize = scores.Content.Count;
+
+            StatusTextChanged?.Invoke($"Found {scoreSize} {(scoreSize == 1 ? "map" : "maps")}.");
+
+            SpecifiedComparer<float> comparer = comp.ToComparison<float>();
+
+            IEnumerable<Guid> ids = scores.Content.Where(entry => comparer(entry.Accuracy, accThreshold)).Select(entry => entry.DifficultyId);
+
+            List<PlaylistUtils.PlaylistMapInfo> outp = _playlistUtils.GetPlaylistData(ids);
+
+            if ((comp & ComparisonType.LT) != 0)
+                outp.AddRange(GetMapsUnplayed(type));
+
+            return outp;
+        }
+        internal IEnumerable<PlaylistUtils.PlaylistMapInfo> GetMapsAcc(APCategory type, float accThreshold, ComparisonType comp)
+        {
+            if (comp == ComparisonType.NONE)
+                throw new ArgumentException("Comparison type cannot be none.");
+
+            List<AccSaberPlayerScore> scores = [.. _serialHandler.PlayerScores.Where(score => score.Category == type && comp.Compare<float>(score.Accuracy, accThreshold))];
+            MyFloatComparer floatComp = new(comp.Invert());
+            scores.Sort((a, b) => floatComp.Compare(a.Accuracy, b.Accuracy));
+
+            IEnumerable<Guid> ids = scores.Select(entry => entry.DifficultyId);
+
+            List<PlaylistUtils.PlaylistMapInfo> outp = _playlistUtils.GetPlaylistData(ids);
+
+            if ((comp & ComparisonType.LT) != 0)
+                outp.AddRange(GetMapsUnplayed(type));
+
+            return outp;
+        }
+
+        public async Task LoadPlaylist(string filename, string playlistName, IEnumerable<PlaylistUtils.PlaylistMapInfo> maps, string? customSyncData, Action? closeMenu, Action<string?>? statEvent = null, bool endEvent = true)
+        {
+            StatusTextChanged += statEvent;
+
+            if (!CheckForCustomPlaylist(filename))
+                _playlistUtils.LoadPlaylist(filename, playlistName, maps, customSyncData, StatusTextChanged, endEvent);
+            else if (endEvent)
+                StatusTextChanged?.Invoke(null);
+
+            if (closeMenu is not null)
+                await GoToPlaylist(filename, closeMenu);
+            
+            StatusTextChanged -= statEvent;
+        }
+        public async Task LoadPlaylistAp(APCategory type, string playerId, float apThreshold, ComparisonType comp, Action? closeMenu, Action<string?>? statEvent = null, bool endEvent = true)
+        {
+            try
+            {
+                if (comp == ComparisonType.NONE)
+                    throw new ArgumentException("Comparison type cannot be none.");
+
+                StatusTextChanged += statEvent;
+
+                StatusTextChanged?.Invoke("Loading...");
+
+                await _playerInfo.LoadTask;
+                bool isMainPlayer = playerId.Equals(_playerInfo.PlayerID);
+
+                string categoryName = EnumUtils.CategoryToReloadedCategory(type).ToString().Replace('_','-');
+                string thresholdDirection = (comp & ComparisonType.GT) != 0 ? "above" : "below";
+
+                string filename = $"accsaber-reloaded-{categoryName}-{thresholdDirection}-{apThreshold:0.##}ap";
+                string playlistName = $"{categoryName.Replace('-',' ').CapitializeWords()} {thresholdDirection.Capitialize()} {apThreshold:0.##}ap";
+
+                if (CheckForCustomPlaylist(filename))
+                {
+                    if (closeMenu is not null)
+                        await GoToPlaylist(filename, closeMenu);
+                    return;
+                }
+
+                IEnumerable<PlaylistUtils.PlaylistMapInfo>? maps = isMainPlayer ? GetMapsAp(type, apThreshold, comp) : await GetMapsAp(type, playerId, apThreshold, comp);
+
+                if (maps is null)
+                    return;
+
+                await LoadPlaylist(filename, playlistName, maps, $"{comp.ToComparisonString()},{apThreshold},{playerId},{type},ap", closeMenu);
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.Error("There was an exception loading the threshold playlist.\n" + e);
+            }
+            finally
+            {
+                if (endEvent)
+                    StatusTextChanged?.Invoke(null);
+
+                StatusTextChanged -= statEvent;
+            }
+        }
+        public async Task LoadPlaylistAcc(APCategory type, string playerId, float accThreshold, ComparisonType comp, Action? closeMenu, Action<string?>? statEvent = null, bool endEvent = true)
+        {
+            try
+            {
+                if (comp == ComparisonType.NONE)
+                    throw new ArgumentException("Comparison type cannot be none.");
+
+                StatusTextChanged += statEvent;
+
+                StatusTextChanged?.Invoke("Loading...");
+
+                await _playerInfo.LoadTask;
+                bool isMainPlayer = playerId.Equals(_playerInfo.PlayerID);
+
+                string categoryName = EnumUtils.CategoryToReloadedCategory(type).ToString().Replace('_','-');
+                string thresholdDirection = (comp & ComparisonType.GT) != 0 ? "above" : "below";
+
+                string filename = $"accsaber-reloaded-{categoryName}-{thresholdDirection}-{accThreshold * 100f:0.##}%";
+                string playlistName = $"{categoryName.Replace('-',' ').CapitializeWords()} {thresholdDirection.Capitialize()} {accThreshold * 100f:0.##}%";
+
+                if (CheckForCustomPlaylist(filename))
+                {
+                    if (closeMenu is not null)
+                        await GoToPlaylist(filename, closeMenu);
+                    return;
+                }
+
+                IEnumerable<PlaylistUtils.PlaylistMapInfo>? maps = isMainPlayer ? GetMapsAcc(type, accThreshold, comp) : await GetMapsAcc(type, playerId, accThreshold, comp);
+
+                if (maps is null)
+                    return;
+
+                await LoadPlaylist(filename, playlistName, maps, $"{comp.ToComparisonString()},{accThreshold},{playerId},{type},accuracy", closeMenu);
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.Error("There was an exception loading the threshold playlist.\n" + e);
+            }
+            finally
+            {
+                if (endEvent)
+                    StatusTextChanged?.Invoke(null);
+
+                StatusTextChanged -= statEvent;
+            }
+        }
+        public async Task LoadPlaylist(APCategory type, string playerId, Action? closeMenu, Action<string?>? statEvent = null, bool endEvent = true)
+        {
+            try
+            {
+                StatusTextChanged += statEvent;
+
+                string categoryName = EnumUtils.CategoryToReloadedCategory(type).ToString();
+
+                string filename = $"accsaber-reloaded-missing-{playerId}-{categoryName.Replace('_', '-')}.bplist";
+
+                if (!CheckForCustomPlaylist(filename))
+                {
+
+                    StatusTextChanged?.Invoke("Downloading...");
+
+                    var (data, headers) = await APIHandler.CallAPI_Bytes(string.Format(HelpfulPaths.APAPI_PLAYLIST_MISSING, playerId, categoryName), AccsaberAPI.Throttler);
+
+                    filename = FilenameRegex.Match(headers!.GetValues("Content-Disposition").First()).Value;
+
+                    StatusTextChanged?.Invoke("Saving...");
+
+                    File.WriteAllBytes(Path.Combine(ResourcePaths.CUSTOM_PLAYLISTS, filename), data);
+
+                    _playlistUtils.RefreshPlaylist(filename);
+                }
+
+                if (closeMenu is not null)
+                    await GoToPlaylist(filename[..filename.LastIndexOf('.')], closeMenu);
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.Error($"There was an error loading the missing playlist for player id {playerId}!\n{e}");
+            }
+            finally
+            {
+                if (closeMenu is null)
+                {
+                    if (endEvent)
+                        StatusTextChanged?.Invoke(null);
+
+                    StatusTextChanged -= statEvent;
+                }
+            }
+        }
+        public async Task LoadPlaylist(APCategory type, Action? closeMenu, Action<string?>? statEvent = null, bool endEvent = true)
+        {
+            try
+            {
+                StatusTextChanged += statEvent;
+
+                string categoryName = EnumUtils.CategoryToReloadedCategory(type).ToString();
+
+                string filename = $"accsaber-reloaded-{categoryName.Replace('_', '-')}.bplist";
+
+                //Plugin.Log.Info($"{Directory.GetFiles(ResourcePaths.CUSTOM_PLAYLISTS).Print()}");
+
+                if (!CheckForCustomPlaylist(filename)) {
+
+                    StatusTextChanged?.Invoke("Downloading...");
+
+                    var (data, headers) = await APIHandler.CallAPI_Bytes(string.Format(HelpfulPaths.APAPI_PLAYLIST, categoryName), AccsaberAPI.Throttler);
+
+                    filename = FilenameRegex.Match(headers!.GetValues("Content-Disposition").First()).Value;
+
+                    StatusTextChanged?.Invoke("Saving...");
+
+                    File.WriteAllBytes(Path.Combine(ResourcePaths.CUSTOM_PLAYLISTS, filename), data);
+
+                    _playlistUtils.RefreshPlaylist(filename);
+                }
+
+                if (closeMenu is not null)
+                    await GoToPlaylist(filename[..filename.LastIndexOf('.')], closeMenu);
+            } 
+            catch (Exception e)
+            {
+                Plugin.Log.Error($"There was an issue loading the playlist of type {type}\n{e}");
+            } 
+            finally
+            {
+                if (closeMenu is null)
+                {
+                    if (endEvent)
+                        StatusTextChanged?.Invoke(null);
+
+                    StatusTextChanged -= statEvent;
+                }
+            }
+        }
+        public async Task LoadPlaylist(string sniperId, string targetId, APCategory category, Action? closeMenu, Action<string?>? statEvent = null, bool endEvent = true)
+        {
+            try
+            {
+                StatusTextChanged += statEvent;
+
+                string filename = $"accsaber-snipe-{sniperId}-{targetId}-{EnumUtils.CategoryToReloadedCategory(category).ToString().Replace('_','-')}.bplist";
+
+                if (!CheckForCustomPlaylist(filename))
+                {
+                    StatusTextChanged?.Invoke("Downloading...");
+
+                    var (data, headers) = await APIHandler.CallAPI_Bytes(string.Format(HelpfulPaths.APAPI_PLAYLIST_SNIPE, sniperId, targetId, 0, EnumUtils.CategoryToReloadedCategory(category)), AccsaberAPI.Throttler);
+                    filename = FilenameRegex.Match(headers!.GetValues("Content-Disposition").First()).Value;
+
+                    StatusTextChanged?.Invoke("Saving...");
+
+                    File.WriteAllBytes(Path.Combine(ResourcePaths.CUSTOM_PLAYLISTS, filename), data);
+                        
+                    _playlistUtils.RefreshPlaylist(filename);
+                }
+
+                if (closeMenu is not null)
+                    await GoToPlaylist(filename[..filename.LastIndexOf('.')], closeMenu);
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.Error($"There was an issue loading the sniper playlist for sniper {sniperId} and target {targetId} in category {category}\n{e}");
+            }
+            finally
+            {
+                if (closeMenu is null)
+                {
+                    if (endEvent)
+                        StatusTextChanged?.Invoke(null);
+
+                    StatusTextChanged -= statEvent;
+                }
+            }
+        }
+
+        public async Task GoToPlaylist(string filename, Action closeMenu, Action<string?>? statEvent = null, bool endEvent = true)
+        {
+            StatusTextChanged += statEvent;
+
+            StatusTextChanged?.Invoke("Loading...");
+
+            IEnumerator PresentCoroutine()
+            {
+                yield return new WaitForEndOfFrame();
+
+                try
+                {
+#if NEW_VERSION
+                    BeatmapLevelPack? levelPack = null;
+#else
+                    IBeatmapLevelPack? levelPack = null;
+#endif
+
+                    levelPack = _playlistUtils.GetPlaylistLevelpack(filename);
+
+                    //Plugin.Log.Info("levelPack null? " + (levelPack is null));
+                    if (levelPack is null)
+                        yield break;
+
+                    closeMenu();
+
+#if NEW_VERSION
+                    LevelSelectionFlowCoordinator.State flow = new(SelectLevelCategoryViewController.LevelCategory.CustomSongs, levelPack, default, null);
+#else
+                    LevelSelectionFlowCoordinator.State flow = new(SelectLevelCategoryViewController.LevelCategory.CustomSongs, levelPack, new EmptyDifficultyBeatmap());
+#endif
+
+                    _soloCoordinator.Setup(flow);
+
+                    _mainFlowCoordinator.YoungestChildFlowCoordinatorOrSelf().PresentFlowCoordinator(_soloCoordinator, immediately: true);
+                }
+                catch (Exception e)
+                {
+                    Plugin.Log.Error("There was an error going to the map!\n" + e);
+                }
+                finally
+                {
+                    if (endEvent)
+                        StatusTextChanged?.Invoke(null);
+
+                    StatusTextChanged -= statEvent;
+                }
+            }
+
+            _mainFlowCoordinator.StartCoroutine(PresentCoroutine());
+        }
+
+        // Interpreted from: https://github.com/kinsi55/BeatSaber_BetterSongSearch/blob/master/UI/SelectedSongView.cs#L186
+        public async Task GoToSong(Guid diffId, string? targetPlayerId, Action? closeMenu, Action<string?>? statEvent = null, bool endEvent = true)
+        {
+            AsyncLock.Releaser? locker = await OpenMapLock.TryLockAsync();
+
+            if (locker is null)
+                return;
+
+            using (locker.Value)
+            {
+                StatusTextChanged += statEvent;
+
+                StatusTextChanged?.Invoke("Loading...");
+
+                AccSaberBasicMap map = null!;
+                AccSaberBasicDifficulty? cachedDiff = null;
+                string? hash = null;
+
+                var mapData = await _serialHandler.GetMapWithDifficulty(diffId);
+
+                if (mapData is null)
+                {
+                    Plugin.Log.Critical("Somehow you have a mission for a level that isn't cached!! Please report this on Discord.");
+                    if (endEvent)
+                        StatusTextChanged?.Invoke(null);
+                    StatusTextChanged -= statEvent;
+                    return;
+                }
+                else
+                {
+                    map = mapData.Value.map;
+                    cachedDiff = mapData.Value.diff;
+                    hash = map.Hash;
+                }
+#if NEW_VERSION
+                BeatmapLevel? level = SongCore.Loader.GetLevelByHash(hash.ToUpper()) ?? await DownloadSong(map);
+#else
+                IBeatmapLevel? level = (await SongCore.Loader.BeatmapLevelsModelSO.GetBeatmapLevelAsync(header + hash.ToUpper(), CancellationToken.None)).beatmapLevel ?? await DownloadSong(map);
+#endif
+                if (endEvent)
+                    StatusTextChanged?.Invoke(null);
+
+                if (level is null)
+                {
+                    Plugin.Log.Warn("Cannot open the map for this mission (" + header + hash.ToUpper() + ").");
+                    StatusTextChanged -= statEvent;
+                    return;
+                }
+
+                void PresentOnMainThread()
+                {
+                    try
+                    {
+
+                        closeMenu?.Invoke();
+
+#if NEW_VERSION
+                        BeatmapKey key = level.GetBeatmapKeys().First(k => k.difficulty == cachedDiff.Difficulty && (string.Equals(k.characteristic.ToString(), cachedDiff.Characteristic, StringComparison.OrdinalIgnoreCase) || (k.characteristic == BeatmapCharacteristic.Degree360 && string.Equals(cachedDiff.Characteristic, "360Degree", StringComparison.OrdinalIgnoreCase)) || (k.characteristic == BeatmapCharacteristic.Degree90 && string.Equals(cachedDiff.Characteristic, "90Degree", StringComparison.OrdinalIgnoreCase))));
+
+                        LevelSelectionFlowCoordinator.State flow = new(SelectLevelCategoryViewController.LevelCategory.All, SongCore.Loader.CustomLevelsPack, in key, level);
+#else
+                        IDifficultyBeatmapSet diffSet = level.beatmapLevelData.difficultyBeatmapSets.First(set => set.beatmapCharacteristic.serializedName.Equals(cachedDiff.Characteristic, StringComparison.OrdinalIgnoreCase));
+                        IDifficultyBeatmap diff = diffSet.difficultyBeatmaps.First(difficulty => difficulty.difficulty == cachedDiff.Difficulty);
+
+                        LevelSelectionFlowCoordinator.State flow = new(SelectLevelCategoryViewController.LevelCategory.All, SongCore.Loader.CustomLevelsPack, diff);
+#endif
+
+                        _soloCoordinator.Setup(flow);
+
+                        _mainFlowCoordinator.YoungestChildFlowCoordinatorOrSelf().PresentFlowCoordinator(_soloCoordinator, immediately: true);
+
+#if V41
+                        StandardLevelDetailViewController? sldvc = UnityEngine.Object.FindFirstObjectByType<StandardLevelDetailViewController>();
+#else
+                        StandardLevelDetailViewController? sldvc = UnityEngine.Object.FindObjectOfType<StandardLevelDetailViewController>();
+#endif
+                        StandardLevelDetailView? sldv = sldvc?.GetField<StandardLevelDetailView, StandardLevelDetailViewController>("_standardLevelDetailView");
+
+#if NEW_VERSION
+                        if (sldv is not null && sldv.beatmapKey != key)
+                        {
+                            sldv.SetContent(level, BeatmapDifficultyMask.All, [], key.difficulty, key.characteristic,
+                                sldv.GetField<PlayerData, StandardLevelDetailView>("_playerData"));
+                            typeof(StandardLevelDetailView).GetMethod("TriggerEvent", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance).Invoke(sldv, []);
+                        }
+#else
+                        if (sldv is not null && sldv.selectedDifficultyBeatmap.difficulty != diff.difficulty)
+                        {
+                            sldv.SetContent(level, diff.difficulty, diff.parentDifficultyBeatmapSet.beatmapCharacteristic, sldv.GetField<PlayerData, StandardLevelDetailView>("_playerData"));
+                            sldv.GetField<Action<StandardLevelDetailView, IDifficultyBeatmap>, StandardLevelDetailView>("didChangeDifficultyBeatmapEvent").Invoke(sldv, diff);
+                        }
+#endif
+                        if (targetPlayerId is not null)
+                            _leaderboardVC.ShowPlayerPage(targetPlayerId);
+                    }
+                    catch (Exception e)
+                    {
+                        Plugin.Log.Error("There was an error going to the map!\n" + e);
+                    }
+                    finally
+                    {
+                        StatusTextChanged -= statEvent;
+                    }
+                }
+
+                _threadDispatcher.EnqueueAction(PresentOnMainThread);
+
+            }
+        }
+
+#if NEW_VERSION
+        public async Task<BeatmapLevel?> DownloadSong(AccSaberBasicMap cachedMap)
+#else
+        public async Task<IBeatmapLevel?> DownloadSong(AccSaberBasicMap cachedMap)
+#endif
+        {
+            try
+            {
+                StatusTextChanged?.Invoke("Downloading...");
+
+                var (map, headers) = await APIHandler.CallAPI_Bytes(string.Format(HelpfulPaths.BEATSAVER_DOWNLOAD, cachedMap.Hash.ToLowerInvariant()), null);
+
+                if (map is null)
+                    return null;
+
+                using Stream stream = new MemoryStream(map);
+                using ZipArchive zip = new(stream, ZipArchiveMode.Read);
+
+                string folderName = FilenameStarRegex.Match(headers!.GetValues("Content-Disposition").First()).Groups["name"].Value[..^4];
+                folderName = Uri.UnescapeDataString(folderName);
+
+                string folderPath = Path.Combine(ResourcePaths.CUSTOM_SONGS, folderName);
+
+                if (!Directory.Exists(folderPath))
+                    Directory.CreateDirectory(folderPath);
+
+                zip.ExtractToDirectory(folderPath);
+
+                SongCore.Loader.Instance.RefreshSongs(false);
+
+                await Task.Run(() =>
+                {
+                    lock (LoadWaiterLock)
+                        Monitor.Wait(LoadWaiterLock, 15_000);
+                });
+
+#if NEW_VERSION
+                return SongCore.Loader.BeatmapLevelsModelSO.GetBeatmapLevel(header + cachedMap.Hash.ToUpper());
+#else
+                //return SongCore.Loader.BeatmapLevelsModelSO.GetBeatmapLevelIfLoaded(header + cachedMap.Hash.ToUpper());
+                return (await SongCore.Loader.BeatmapLevelsModelSO.GetBeatmapLevelAsync(header + cachedMap.Hash.ToUpper(), CancellationToken.None)).beatmapLevel;
+#endif
+            } catch (Exception e)
+            {
+                Plugin.Log.Error("There was an error downloading the map!\n" + e);
+                return null;
+            }
+        }
+    }
+}

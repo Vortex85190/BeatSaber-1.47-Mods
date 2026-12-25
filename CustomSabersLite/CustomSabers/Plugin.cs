@@ -1,0 +1,29 @@
+﻿using CustomSabersLite.Configuration;
+using CustomSabersLite.Installers;
+using Hive.Versioning;
+using IPA;
+using IPA.Config.Stores;
+using IPA.Loader;
+using SiraUtil.Zenject;
+using Config = IPA.Config.Config;
+using IPALogger = IPA.Logging.Logger;
+
+namespace CustomSabersLite;
+
+[Plugin(RuntimeOptions.SingleStartInit), NoEnableDisable]
+internal class Plugin
+{
+    public static Version Version { get; private set; } = Version.Zero;
+
+    [Init]
+    public Plugin(IPALogger logger, Config config, Zenjector zenjector, PluginMetadata pluginMetadata)
+    {
+        Version = pluginMetadata.HVersion;
+        Logger.SetLogger(logger);
+        zenjector.UseLogger(logger);
+        zenjector.Install<AppInstaller>(Location.App, config.Generated<PluginConfigModel>());
+        zenjector.Install<MenuInstaller>(Location.Menu);
+        zenjector.Install<PlayerInstaller>(Location.Player);
+        zenjector.Install<MultiPlayerInstaller>(Location.MultiPlayer);
+    }
+}

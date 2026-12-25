@@ -1,0 +1,12 @@
+{
+  "$schema": "https://raw.githubusercontent.com/bsmg/BSIPA-MetadataFileSchema/master/Schema.json",
+  "id": "CustomJSONData",
+  "name": "CustomJSONData",
+  "author": "Aeroluna",
+  "version": "2.7.0",
+  "description": "Lets mappers include arbitrary data in beatmaps, and lets modders access that data.",
+  "gameVersion": "1.47.0",
+  "dependsOn": {
+    "BSIPA": "^4.2.2"
+  }
+}

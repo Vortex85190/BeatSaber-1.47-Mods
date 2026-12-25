@@ -1,0 +1,25 @@
+<bg xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:noNamespaceSchemaLocation='https://monkeymanboy.github.io/BSML-Docs/BSMLSchema.xsd'>
+
+	<vertical>
+
+		<horizontal horizontal-fit='PreferredSize' background='panel-top' preferred-width='25' preferred-height='7'>
+			<text text='Settings' align='Capline' font-size='6' id='settings-title'/>
+		</horizontal>
+
+		<vertical child-expand-height="false">
+			<list-setting text="Font Type"
+						  value="FontType"
+						  choices="FontTypeChoices"
+						  apply-on-change="true"/>
+			<toggle-setting text="Disable Score Italics"
+							value="DisableItalics"
+							apply-on-change="true"/>
+			<toggle-setting text="Override No Texts And Huds"
+							value="OverrideNoTextsAndHuds"
+							apply-on-change="true"
+							hover-hint="Allows you to see hit scores while 'No Texts And Huds' is enabled"/>
+		</vertical>
+
+	</vertical>
+
+</bg>

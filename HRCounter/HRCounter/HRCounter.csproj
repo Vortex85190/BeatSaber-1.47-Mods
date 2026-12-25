@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="HRCounter.csproj.user" Condition="Exists('HRCounter.csproj.user')"/>
+    <PropertyGroup>
+        <TargetFramework>netstandard2.1</TargetFramework>
+        <RootNamespace>HRCounter</RootNamespace>
+        <AssemblyName>HRCounter</AssemblyName>
+        <DebugType>portable</DebugType>
+        <LangVersion>14</LangVersion>
+        <Nullable>enable</Nullable>
+        <EnableNETAnalyzers>true</EnableNETAnalyzers>
+        <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+        <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+        <EnableFrameworkPathOverride>false</EnableFrameworkPathOverride>
+        
+        <MarkPackageReferencesAsExternallyResolved>false</MarkPackageReferencesAsExternallyResolved>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="HarmonyX" Version="2.10.2" PrivateAssets="all" />
+        <Reference Include="BeatLeader">
+            <Private>false</Private>
+            <HintPath>$(BeatSaberDir)\Plugins\BeatLeader.dll</HintPath>
+        </Reference>
+        <Reference Include="BeatSaber.ViewSystem"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\BeatSaber.ViewSystem.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="BGLib.AppFlow"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\BGLib.AppFlow.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="BSML">
+            <Private>False</Private>
+            <HintPath>$(BeatSaberDir)\Plugins\BSML.dll</HintPath>
+        </Reference>
+        <Reference Include="Counters+">
+            <Private>False</Private>
+            <HintPath>$(BeatSaberDir)\Plugins\Counters+.dll</HintPath>
+        </Reference>
+        <Reference Include="DataModels"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\DataModels.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="Hive.Versioning">
+            <Private>False</Private>
+            <HintPath>$(BeatSaberDir)\Libs\Hive.Versioning.dll</HintPath>
+        </Reference>
+        <Reference Include="HMLib"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\HMLib.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="HMUI"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\HMUI.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="IPA.Loader"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\IPA.Loader.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="Main"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\Main.dll</HintPath><Private>false</Private></Reference>
+        
+        <Reference Include="Newtonsoft.Json">
+            <Private>False</Private>
+            <HintPath>$(BeatSaberDir)\Libs\Newtonsoft.Json.dll</HintPath>
+        </Reference>
+        <Reference Include="OculusStudios.Platform.Core"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\OculusStudios.Platform.Core.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="PlatformUserModel"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\PlatformUserModel.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="SiraUtil">
+            <Private>False</Private>
+            <HintPath>$(BeatSaberDir)\Plugins\SiraUtil.dll</HintPath>
+        </Reference>
+        
+        
+        <Reference Include="Unity.TextMeshPro"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="UnityEngine"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="UnityEngine.AssetBundleModule"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.AssetBundleModule.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="UnityEngine.CoreModule"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="UnityEngine.UI"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="UnityEngine.UIElementsModule"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.UIElementsModule.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="UnityEngine.UIModule"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="UnityEngine.UnityWebRequestModule"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.UnityWebRequestModule.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="UnityEngine.VRModule"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.VRModule.dll</HintPath><Private>false</Private></Reference>
+        
+        <Reference Include="Zenject"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\Zenject.dll</HintPath><Private>false</Private></Reference>
+        <Reference Include="Zenject-usage"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\Zenject-usage.dll</HintPath><Private>false</Private></Reference>
+    </ItemGroup>
+
+    <ItemGroup Condition=" '$(Configuration)' != 'Debug' ">
+        <Compile Remove="Data\DataSources\DebugSource\**\*"/>
+        <Compile Remove="Data\SourceDescriptors\DebugDescriptor\**\*"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <EmbeddedResource Include="manifest.json"/>
+        <EmbeddedResource Include="Resources\**\*"/>
+        <EmbeddedResource Include="**\*.bsml"/>
+    </ItemGroup>
+    <ItemGroup>
+        <None Include="Directory.Build.props" Condition="Exists('Directory.Build.props')"/>
+        <None Include="HRCounter.csproj.user" Condition="Exists('HRCounter.csproj.user')"/>
+        <None Include="$(BeatSaberDir)\Logs\_latest.log" Condition="Exists('$(BeatSaberDir)\Logs\_latest.log')"/>
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="BeatSaberModdingTools.Tasks">
+            <Version>2.0.0-beta7</Version>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+            <PrivateAssets>all</PrivateAssets>
+        </PackageReference>
+    </ItemGroup>
+</Project>

@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>netstandard2.1</TargetFramework>
+		<LangVersion>8</LangVersion>
+		<Nullable>enable</Nullable>
+		<AssemblyName>HRcounterFix</AssemblyName>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Reference Include="Main">
+			<HintPath>C:\Users\megab\.gemini\antigravity-cli\brain\7592f0f7-160b-465e-91e4-b30b07789c3d\scratch\ports_147\bs147_ref\Beat Saber_Data\Managed\Main.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<Reference Include="Zenject">
+			<HintPath>C:\Users\megab\.gemini\antigravity-cli\brain\7592f0f7-160b-465e-91e4-b30b07789c3d\scratch\ports_147\bs147_ref\Beat Saber_Data\Managed\Zenject.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<Reference Include="Zenject-firstpass">
+			<HintPath>C:\Users\megab\.gemini\antigravity-cli\brain\7592f0f7-160b-465e-91e4-b30b07789c3d\scratch\ports_147\bs147_ref\Beat Saber_Data\Managed\Zenject-firstpass.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<Reference Include="Counters+">
+			<HintPath>C:\Users\megab\.gemini\antigravity-cli\brain\7592f0f7-160b-465e-91e4-b30b07789c3d\scratch\ports_147\bs147_ref\Plugins\Counters+.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<Reference Include="UnityEngine.CoreModule">
+			<HintPath>C:\Users\megab\.gemini\antigravity-cli\brain\7592f0f7-160b-465e-91e4-b30b07789c3d\scratch\ports_147\bs147_ref\Beat Saber_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<Reference Include="Unity.TextMeshPro">
+			<HintPath>C:\Users\megab\.gemini\antigravity-cli\brain\7592f0f7-160b-465e-91e4-b30b07789c3d\scratch\ports_147\bs147_ref\Beat Saber_Data\Managed\Unity.TextMeshPro.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<Reference Include="UnityEngine.UI">
+			<HintPath>C:\Users\megab\.gemini\antigravity-cli\brain\7592f0f7-160b-465e-91e4-b30b07789c3d\scratch\ports_147\bs147_ref\Beat Saber_Data\Managed\UnityEngine.UI.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+	</ItemGroup>
+
+</Project>

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://raw.githubusercontent.com/bsmg/BSIPA-MetadataFileSchema/master/Schema.json",
+  "id": "AudioLink",
+  "name": "AudioLink",
+  "author": "Aeroluna",
+  "version": "1.1.1+1.47.0",
+  "gameVersion": "1.47.0",
+  "description": "VRC Audio Link ported to Beat Saber. Original: https://github.com/llealloo/vrc-udon-audio-link",
+  "dependsOn": {
+    "BSIPA": "^4.2.2",
+    "SiraUtil": "^3.0.5"
+  }
+}

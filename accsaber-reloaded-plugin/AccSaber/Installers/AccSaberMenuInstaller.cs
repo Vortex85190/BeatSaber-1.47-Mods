@@ -1,0 +1,76 @@
+﻿using AccSaber.Configuration;
+using AccSaber.Managers;
+using AccSaber.UI;
+using AccSaber.UI.MenuButton;
+using AccSaber.UI.MenuButton.Campaigns;
+using AccSaber.UI.MenuButton.Campaigns.ViewControllers;
+using AccSaber.UI.MenuButton.ViewControllers;
+using AccSaber.UI.ViewControllers;
+using AccSaber.Utils;
+using AccSaber.Utils.Misc;
+using AccSaber.Utils.Safety;
+using AccsaberLeaderboard.UI.BSML_Addons;
+using Zenject;
+
+namespace AccSaber.Installers
+{
+#pragma warning disable IDE0290
+    internal sealed class AccSaberMenuInstaller : Installer
+	{
+		private readonly PluginConfig _pluginConfig;
+
+		public AccSaberMenuInstaller(PluginConfig pluginConfig)
+		{
+			_pluginConfig = pluginConfig;
+        }
+		
+		public override void InstallBindings()
+		{
+			Plugin.Container = Container;
+
+			Container.BindInstance(_pluginConfig).AsSingle();
+
+            Container.BindInterfacesTo<PlayerSocialLife>().FromResolve();
+
+            Container.BindInterfacesAndSelfTo<PlaylistUtils>().AsSingle();
+			Container.BindExecutionOrder<PlaylistUtils>(-100);
+
+            Container.Bind<MainThreadDispatcher>().FromNewComponentOnNewGameObject().AsSingle();
+
+            Container.BindInterfacesTo<MenuButtonManager>().AsSingle();
+            Container.Bind<AccSaberMissionScreen>().AsSingle();
+
+			Container.BindInterfacesAndSelfTo<LevelUtils>().AsSingle();
+
+			Container.BindInterfacesAndSelfTo<AccSaberCampaignViewController>().FromNewComponentAsViewController().AsSingle();
+			Container.BindInterfacesAndSelfTo<AccSaberCampaignMapViewController>().AsSingle();
+			Container.Bind<AccSaberCampaignSettingsModalController>().AsSingle();
+			Container.Bind<AccSaberCampaignCounterSettingsModalController>().AsSingle();
+			Container.Bind<AccSaberCampaignZoomModalController>().AsSingle();
+			Container.Bind<AccSaberCampaignFlow>().FromNewComponentOnNewGameObject().AsSingle();
+
+			Container.Bind<AccSaberNewsViewController>().FromNewComponentAsViewController().AsSingle();
+			Container.BindInterfacesAndSelfTo<AccSaberMenuViewController>().FromNewComponentAsViewController().AsSingle();
+			Container.BindInterfacesAndSelfTo<AccSaberPlaylistModalController>().AsSingle();
+			Container.BindInterfacesAndSelfTo<AccSaberPlaylistSettingsModalController>().AsSingle();
+			Container.Bind<AccSaberMilestoneViewController>().FromNewComponentAsViewController().AsSingle();
+			Container.Bind<AccSaberMainFlowCoordinator>().FromNewComponentOnNewGameObject().AsSingle();
+            Container.Bind<AccSaberNewsModal>().AsSingle();
+            Container.BindInterfacesAndSelfTo<AccSaberNotificationModal>().AsSingle();
+
+			Container.BindInterfacesAndSelfTo<AccSaberStore>().AsSingle();
+			Container.BindInterfacesAndSelfTo<AccSaberManager>().AsSingle();
+			Container.BindInterfacesTo<AccSaberCustomLeaderboard>().AsSingle();
+
+			Container.BindExecutionOrder<AccSaberCustomLeaderboard>(1000); // Make accSaber leaderboard bind at the end of the line.
+			
+			Container.BindInterfacesAndSelfTo<AccSaberPanelViewController>().FromNewComponentAsViewController().AsSingle();
+			Container.BindInterfacesAndSelfTo<AccSaberLeaderboardViewController>().FromNewComponentAsViewController().AsSingle();
+			Container.Bind<LeaderboardScoreModalController>().AsSingle();
+			Container.BindInterfacesAndSelfTo<LeaderboardUserModalController>().AsSingle();
+            Container.BindInterfacesAndSelfTo<LeaderboardSettingsModalController>().AsSingle();
+
+			Container.BindInterfacesAndSelfTo<AddonAdder>().AsSingle();
+		}
+	}
+}

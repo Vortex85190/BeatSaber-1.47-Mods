@@ -1,0 +1,139 @@
+<bg xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd">
+
+  <!-- Barre d'onglets fixée tout en haut (aucun chevauchement avec le contenu) -->
+  <tab-selector tab-tag="vrc-tabs" anchor-min-x="0.04" anchor-max-x="0.96" anchor-min-y="0.88" anchor-max-y="0.98" />
+
+  <!-- Conteneur strictement sous la barre d'onglets (2% -> 84% de la hauteur) -->
+  <bg anchor-min-x="0.04" anchor-max-x="0.96" anchor-min-y="0.02" anchor-max-y="0.84">
+
+    <!-- ONGLET 1 : AVATARS -->
+    <tab tags="vrc-tabs" tab-name="Avatars">
+      <scrollable-settings-container anchor-min-x="0" anchor-max-x="1" anchor-min-y="0" anchor-max-y="1">
+        <toggle-setting text="Activer VRC2BeatSaber" value="Enabled" apply-on-change="true" />
+        <dropdown-list-setting text="Langue / Language" value="Language" choices="LanguageChoices" apply-on-change="true" />
+        <toggle-setting text="Visible dans le casque VR" value="VisibleInVR" apply-on-change="true" />
+        <toggle-setting text="Auto-désactiver CustomAvatars" value="AutoToggleCustomAvatars" apply-on-change="true" />
+
+        <dropdown-list-setting id="avatar-dropdown" text="Avatar (.vrcbs)" value="SelectedAvatar" choices="AvatarChoices" apply-on-change="true" />
+        <toggle-setting text="Avatar avec Queue" value="AvatarHasTail" apply-on-change="true" />
+        <toggle-setting text="Avatar avec Ailes" value="AvatarHasWings" apply-on-change="true" />
+
+        <horizontal spacing="3" pad-top="2" pad-bottom="2" pref-height="11" min-height="11">
+          <button text="Recharger la liste" on-click="ReloadAvatars" pref-width="40" pref-height="9" />
+          <button text="Miroir 3D (Menu)" on-click="ToggleMirror" pref-width="46" pref-height="9" />
+        </horizontal>
+
+        <horizontal bg="round-rect-panel" pad="2" pref-height="9" min-height="9">
+          <text text="~AvatarDetailsLine1" font-size="3.0" align="Center" color="#E5E7EB" word-wrapping="false" overflow-mode="Ellipsis" />
+        </horizontal>
+        <horizontal bg="round-rect-panel" pad="2" pref-height="9" min-height="9">
+          <text text="~AvatarDetailsLine2" font-size="2.8" align="Center" color="#93C5FD" word-wrapping="false" overflow-mode="Ellipsis" />
+        </horizontal>
+      </scrollable-settings-container>
+    </tab>
+
+    <!-- ONGLET 2 : CALIBRATION (TAILLE & LARGEUR DE BRAS) -->
+    <tab tags="vrc-tabs" tab-name="Calibration">
+      <scrollable-settings-container anchor-min-x="0" anchor-max-x="1" anchor-min-y="0" anchor-max-y="1">
+        <horizontal bg="round-rect-panel" pad="2" pref-height="9" min-height="9">
+          <text text="~CalibrationLiveText" font-size="3.0" align="Center" color="#93C5FD" word-wrapping="false" overflow-mode="Ellipsis" />
+        </horizontal>
+
+        <horizontal bg="round-rect-panel" pad="2" pref-height="14" min-height="14">
+          <text id="cal-feedback-text" text="~CalibrationFeedback" font-size="2.8" align="Center" color="#86EFAC" word-wrapping="true" overflow-mode="Ellipsis" />
+        </horizontal>
+
+        <horizontal spacing="2" pad-top="2" pad-bottom="2" pref-height="11" min-height="11">
+          <action-button text="Calibrer T-Pose (4s)" on-click="CalibrateTPose" pref-width="72" pref-height="9" />
+          <button text="Reset" on-click="ResetCalibration" pref-width="22" pref-height="9" />
+        </horizontal>
+
+        <dropdown-list-setting text="Mode de calibration" value="CalibrationMode" choices="CalibrationModes" apply-on-change="true" />
+        <slider-setting text="Taille globale" value="ManualScale" min="0.5" max="1.8" increment="0.02" apply-on-change="true" />
+        <slider-setting text="Longueur des bras" value="ArmScaleMultiplier" min="0.75" max="1.35" increment="0.02" apply-on-change="true" />
+        <slider-setting text="Décalage Sol (m)" value="FloorOffset" min="-0.30" max="0.30" increment="0.01" apply-on-change="true" />
+        <slider-setting text="Corps Avant / Arrière (m)" value="HeadZOffset" min="-0.20" max="0.15" increment="0.01" apply-on-change="true" />
+        <toggle-setting text="Animation de marche" value="EnableWalkAnimation" apply-on-change="true" />
+        <toggle-setting text="Bras adaptatifs (collés sabres)" value="EnableDynamicArmStretch" apply-on-change="true" />
+        <toggle-setting text="Aligner paume sur sabre" value="AlignPalmToSaber" apply-on-change="true" />
+        <toggle-setting text="Fermer mains sur sabres" value="CloseHandsOnSabers" apply-on-change="true" />
+        <slider-setting text="Fermeture des doigts" value="FingerGripStrength" min="0" max="1.25" increment="0.05" apply-on-change="true" />
+        <slider-setting text="Mains Avant / Arrière (m)" value="HandForwardOffset" min="-0.15" max="0.15" increment="0.01" apply-on-change="true" />
+        <slider-setting text="Mains Haut / Bas (m)" value="HandUpOffset" min="-0.15" max="0.15" increment="0.01" apply-on-change="true" />
+        <slider-setting text="Mains Écartement (m)" value="HandSideOffset" min="-0.15" max="0.15" increment="0.01" apply-on-change="true" />
+        <slider-setting text="Rotation Poignets (Roll °)" value="HandRollOffset" min="-180" max="180" increment="5" apply-on-change="true" />
+        <slider-setting text="Inclinaison Poignets (Pitch °)" value="HandPitchOffset" min="-90" max="90" increment="5" apply-on-change="true" />
+      </scrollable-settings-container>
+    </tab>
+
+    <!-- ONGLET 3 : VOIX (LIPSYNC) & VISAGE -->
+    <tab tags="vrc-tabs" tab-name="Voix &amp; Visage">
+      <scrollable-settings-container anchor-min-x="0" anchor-max-x="1" anchor-min-y="0" anchor-max-y="1">
+        <toggle-setting text="Bouche micro (LipSync)" value="EnableLipSync" apply-on-change="true" />
+        <dropdown-list-setting id="mic-dropdown" text="Microphone" value="SelectedMicrophone" choices="MicrophoneChoices" apply-on-change="true" />
+        <slider-setting text="Sensibilité micro" value="LipSyncSensitivity" min="0.5" max="20.0" increment="0.5" apply-on-change="true" />
+        <slider-setting text="Seuil anti-bruit" value="LipSyncThreshold" min="0.001" max="0.06" increment="0.001" apply-on-change="true" />
+
+        <horizontal spacing="3" pad-top="2" pad-bottom="2" pref-height="11" min-height="11">
+          <button text="Actualiser micros" on-click="RefreshMics" pref-width="36" pref-height="9" />
+          <text text="~LipSyncStatus" font-size="2.9" align="MidlineLeft" color="#93C5FD" word-wrapping="false" overflow-mode="Ellipsis" />
+        </horizontal>
+
+        <toggle-setting text="Clignement auto des yeux" value="EnableEyeBlink" apply-on-change="true" />
+      </scrollable-settings-container>
+    </tab>
+
+    <!-- ONGLET 4 : PHYSBONES & VISUEL -->
+    <tab tags="vrc-tabs" tab-name="PhysBones &amp; Visuel">
+      <scrollable-settings-container anchor-min-x="0" anchor-max-x="1" anchor-min-y="0" anchor-max-y="1">
+        <toggle-setting text="PhysBones corps entier" value="EnablePhysBones" apply-on-change="true" />
+        <slider-setting text="Intensité PhysBones" value="PhysBoneIntensity" min="0" max="2" increment="0.1" apply-on-change="true" />
+        <slider-setting text="Gravité PhysBones" value="PhysBoneGravityScale" min="0" max="2" increment="0.1" apply-on-change="true" />
+        <toggle-setting text="Colliders PhysBones" value="EnableColliders" apply-on-change="true" />
+        <toggle-setting id="tail-floor-row" text="Collision sol de la queue" value="EnableTailFloorCollider" apply-on-change="true" />
+
+        <horizontal id="tail-header-row" bg="round-rect-panel" pad="2" spacing="2" pref-height="10" min-height="10">
+          <text text="Queue : Position &amp; Ondulation" font-size="3.2" align="MidlineLeft" color="#93C5FD" word-wrapping="false" overflow-mode="Ellipsis" />
+          <button text="Reset Queue" on-click="ResetTail" pref-width="26" pref-height="7.5" />
+        </horizontal>
+
+        <slider-setting id="tail-pitch-row" text="Hauteur Queue (- Bas / + Haut °)" value="TailPitchOffset" min="-60" max="60" increment="2" apply-on-change="true" />
+        <slider-setting id="tail-yaw-row" text="Direction Queue (- G / + D °)" value="TailYawOffset" min="-60" max="60" increment="2" apply-on-change="true" />
+        <toggle-setting id="tail-wag-row" text="Ondulation auto de la queue" value="EnableTailWag" apply-on-change="true" />
+        <slider-setting id="tail-wagspeed-row" text="Vitesse ondulation (cycles/s)" value="TailWagSpeed" min="0.2" max="4.0" increment="0.1" apply-on-change="true" />
+        <slider-setting id="tail-wagamp-row" text="Balancement G / D (°)" value="TailWagAmplitude" min="0" max="45" increment="1" apply-on-change="true" />
+        <slider-setting id="tail-wagvert-row" text="Balancement Haut / Bas (°)" value="TailWagVertical" min="0" max="25" increment="1" apply-on-change="true" />
+
+        <horizontal id="wing-header-row" bg="round-rect-panel" pad="2" spacing="2" pref-height="10" min-height="10">
+          <text text="Ailes : Position &amp; Battement" font-size="3.2" align="MidlineLeft" color="#93C5FD" word-wrapping="false" overflow-mode="Ellipsis" />
+          <button text="Reset Ailes" on-click="ResetWings" pref-width="26" pref-height="7.5" />
+        </horizontal>
+
+        <slider-setting id="wing-fold-row" text="Ouverture Ailes (- Pli / + Ouv °)" value="WingFoldOffset" min="-60" max="60" increment="2" apply-on-change="true" />
+        <slider-setting id="wing-pitch-row" text="Hauteur Ailes (- Bas / + Haut °)" value="WingPitchOffset" min="-45" max="45" increment="2" apply-on-change="true" />
+        <toggle-setting id="wing-flap-row" text="Battement auto des ailes" value="EnableWingFlap" apply-on-change="true" />
+        <slider-setting id="wing-flapspeed-row" text="Vitesse battement (cycles/s)" value="WingFlapSpeed" min="0.1" max="3.0" increment="0.05" apply-on-change="true" />
+        <slider-setting id="wing-flapamp-row" text="Amplitude battement (°)" value="WingFlapAmplitude" min="0" max="45" increment="1" apply-on-change="true" />
+
+        <dropdown-list-setting text="Qualité Avatar &amp; Miroir" value="AvatarQuality" choices="QualityPresets" apply-on-change="true" />
+        <toggle-setting text="AudioLink (musique des maps)" value="EnableAudioLink" apply-on-change="true" />
+        <slider-setting text="Intensité AudioLink" value="AudioLinkIntensity" min="0" max="2.5" increment="0.05" apply-on-change="true" />
+        <horizontal spacing="2" pad-top="1" pad-bottom="1" pref-height="10" min-height="10">
+          <button text="~AudioLinkTestButtonText" on-click="ToggleAudioLinkTest" pref-width="40" pref-height="8" />
+          <text text="~AudioLinkLiveMeter" font-size="2.8" align="MidlineLeft" color="#93C5FD" word-wrapping="false" overflow-mode="Ellipsis" />
+        </horizontal>
+
+        <toggle-setting text="Visible dans le casque VR" value="VisibleInVR" apply-on-change="true" />
+        <toggle-setting text="Visible en 1ère personne" value="VisibleInFirstPerson" apply-on-change="true" />
+        <toggle-setting text="Masquer tête 1ère pers. (Camera2)" value="HideHeadInFirstPerson" apply-on-change="true" />
+        <toggle-setting text="Afficher dans le menu" value="ShowInMenu" apply-on-change="true" />
+        <toggle-setting text="Miroir 3D dans le menu principal" value="ShowMenuMirrorPreview" apply-on-change="true" />
+
+        <slider-setting text="Luminosité shader Toon" value="AvatarBrightness" min="0.4" max="1.6" increment="0.05" apply-on-change="true" />
+        <slider-setting text="Bloom Beat Saber" value="AvatarBloom" min="0" max="0.6" increment="0.05" apply-on-change="true" />
+      </scrollable-settings-container>
+    </tab>
+
+  </bg>
+</bg>

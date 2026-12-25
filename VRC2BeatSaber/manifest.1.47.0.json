@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/bsmg/BSIPA-MetadataFileSchema/master/Schema.json",
+  "id": "VRC2BeatSaber",
+  "name": "VRC2BeatSaber",
+  "author": "VRC2BeatSaber",
+  "version": "1.2.4",
+  "description": "Universal VRChat avatar loader (.vrcbs) for Beat Saber 1.47.0 (Unity 6 / URP): any humanoid, anime, furry, winged (dragon/angel/demon), or cyber avatar with full-body PhysBones, wings & tail controls, 3-point VR IK, AudioLink, LipSync, and Camera2 support.",
+  "gameVersion": "1.47.0",
+  "dependsOn": {
+    "BSIPA": "^4.3.0",
+    "SiraUtil": "^3.1.0",
+    "BeatSaberMarkupLanguage": "^1.11.0"
+  },
+  "loadAfter": [
+    "Camera2",
+    "AssetBundleLoadingTools",
+    "CustomAvatar"
+  ]
+}

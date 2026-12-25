@@ -1,0 +1,42 @@
+<settings-container xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                    xsi:noNamespaceSchemaLocation="https://monkeymanboy.github.io/BSML-Docs/BSMLSchema.xsd">
+  <horizontal pad-bottom="2">
+    <text text="~mode-label" font-size="4.5" color="#7FD4FF" align="Center" />
+  </horizontal>
+
+  <toggle-setting text="Activer le routage audio automatique"
+                  hover-hint="Change automatiquement la sortie audio de Beat Saber selon le mode de démarrage (FPFC ou VR)."
+                  value="enabled"
+                  apply-on-change="true" />
+
+  <dropdown-list-setting text="Sortie Audio — Mode FPFC (PC)"
+                         hover-hint="Périphérique audio utilisé pour Beat Saber quand le jeu démarre en mode FPFC."
+                         value="fpfc-device"
+                         options="device-options"
+                         apply-on-change="true" />
+
+  <dropdown-list-setting text="Sortie Audio — Mode VR"
+                         hover-hint="Périphérique audio utilisé pour Beat Saber quand le jeu démarre en VR."
+                         value="vr-device"
+                         options="device-options"
+                         apply-on-change="true" />
+
+  <toggle-setting text="Réinitialiser l'audio Unity au changement"
+                  hover-hint="Applique le changement de périphérique audio immédiatement en jeu sans redémarrer."
+                  value="reset-audio"
+                  apply-on-change="true" />
+
+  <toggle-setting text="Bloquer OpenXR/Oculus en mode FPFC"
+                  hover-hint="Empêche Oculus OpenXR de forcer le son sur le casque VR quand le jeu démarre en FPFC."
+                  value="disable-xr-fpfc"
+                  apply-on-change="true" />
+
+  <horizontal spacing="4" pad-top="2">
+    <button text="Appliquer maintenant" on-click="apply-now" />
+    <button text="Rafraîchir les sorties" on-click="refresh-devices" />
+  </horizontal>
+
+  <horizontal pad-top="2">
+    <text text="~status-text" font-size="3.5" color="#CCCCCC" align="Center" />
+  </horizontal>
+</settings-container>

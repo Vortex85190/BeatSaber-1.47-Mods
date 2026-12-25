@@ -1,0 +1,18 @@
+﻿<bg
+>
+  <vertical horizontal-fit='PreferredSize' vertical-fit='PreferredSize' preferred-width='90' spacing='0'
+            anchor-max-y='1.35'>
+    <bool-setting text='Use Custom Environment' value='environmentenabled' apply-on-change='true'
+                  hover-hint='Yay custom environments!!!'/>
+    <dropdown-list-setting text='Custom Environment' value='environment' apply-on-change='true'
+                           options='environmentoptions'
+                           formatter='environmentformat'/>
+    <bool-setting text='Disable Environment Enhancements' value='platform' apply-on-change='true'
+                  hover-hint='Stop custom maps from managing the environment.'/>
+    <bool-setting text='Disable Note Coloring' value='notecolors' apply-on-change='true' hover-hint='Blame Mawntee.'/>
+    <bool-setting text='Disable Chroma Events' value='rgbevents' apply-on-change='true'
+                  hover-hint='Disable everything Chroma, but you&apos;ll break my heart.'/>
+    <bool-setting text='Force Zen Mode Walls' value='zenwalls' apply-on-change='true'
+                  hover-hint='Forces walls to be enabled in the Zen Mode modifier.'/>
+  </vertical>
+</bg>

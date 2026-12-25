@@ -1,0 +1,3 @@
+﻿<vertical spacing='1' horizontal-fit='PreferredSize'>
+  <dropdown-list-setting text='Mode' apply-on-change='true' value='Mode' options='Modes' formatter='ModeFormat' hover-hint='How should this Counter display data?'/>
+</vertical>

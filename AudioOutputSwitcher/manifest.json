@@ -1,0 +1,14 @@
+{
+  "$schema": "https://raw.githubusercontent.com/bsmg/BSIPA-MetadataFileSchema/master/Schema.json",
+  "id": "AudioOutputSwitcher",
+  "name": "AudioOutputSwitcher",
+  "author": "Vortex",
+  "version": "1.0.0",
+  "description": "Automatically selects Beat Saber's Windows per-app audio output device depending on startup mode (FPFC vs VR).",
+  "gameVersion": "1.47.0",
+  "dependsOn": {
+    "BSIPA": "^4.3.0",
+    "SiraUtil": "^3.1.0",
+    "BeatSaberMarkupLanguage": "^1.12.0"
+  }
+}

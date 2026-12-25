@@ -1,0 +1,13 @@
+name: Upload
+
+on:
+  workflow_dispatch:
+
+jobs:
+  upload:
+    name: Upload
+    uses: Aeroluna/workflows/.github/workflows/bs-upload-release-to-lunarrepo.yml@main
+    with:
+      mods: '{"AudioLink": "audiolink"}'
+    secrets:
+      token: ${{ secrets.PAT }}

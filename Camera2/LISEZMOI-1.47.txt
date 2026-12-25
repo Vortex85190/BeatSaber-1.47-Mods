@@ -1,0 +1,54 @@
+CAMERA2 - PREPARE POUR BEAT SABER 1.47  /  PREPARED FOR BEAT SABER 1.47
+=========================================================================
+
+FR
+--
+Ce dossier contient le code source de Camera2 (par Kinsi55, licence dans le
+fichier LICENSE) avec un seul changement : "gameVersion" est passe de 1.42.0
+a 1.47.0 dans manifest.json.
+
+ATTENTION : ce n'est PAS une version compilee, et je n'ai pas pu verifier que
+le code compile avec la 1.47 (il me manque les DLL du jeu). Si la compilation
+affiche des erreurs, c'est que Beat Saber a change des choses en interne :
+envoie les erreurs pour qu'on les corrige.
+
+Etapes :
+ 1. Installe Visual Studio Community (gratuit) avec la charge de travail
+    "Developpement .NET desktop".
+ 2. Ouvre Camera2.csproj.user avec le Bloc-notes et remplace le chemin
+    BeatSaberDir par le dossier de TON Beat Saber (celui avec Beat Saber.exe).
+ 3. Verifie que ces mods sont installes et a jour (via ModAssistant) :
+    BSIPA, BSML, SongCore. Desinstalle CameraPlus s'il est present.
+ 4. Double-clique sur Camera2.sln pour l'ouvrir dans Visual Studio.
+ 5. En haut, choisis la configuration "Release" et la plateforme "x64".
+ 6. Menu Generer > Generer la solution.
+ 7. Si Beat Saber est ferme, le .dll est copie tout seul dans
+    Beat Saber\Plugins. Sinon, prends bin\Camera2.dll et copie-le dans
+    Beat Saber\Plugins a la main.
+ 8. Lance le jeu. Camera2 doit apparaitre dans la liste des mods.
+
+En cas de probleme : copie la "Liste d'erreurs" de Visual Studio, ou le
+fichier Beat Saber\Logs\_latest.log, et envoie-les.
+
+EN
+--
+This folder contains the Camera2 source code (by Kinsi55, see LICENSE) with a
+single change: "gameVersion" went from 1.42.0 to 1.47.0 in manifest.json.
+
+NOTE: this is NOT a compiled build, and it has not been verified to compile
+against 1.47 (the game DLLs were not available). If the build shows errors,
+Beat Saber changed something internally and the code needs a fix.
+
+Steps:
+ 1. Install Visual Studio Community (free) with the ".NET desktop
+    development" workload.
+ 2. Open Camera2.csproj.user in Notepad and set BeatSaberDir to YOUR Beat
+    Saber folder (the one containing Beat Saber.exe).
+ 3. Make sure BSIPA, BSML and SongCore are installed and up to date (through
+    ModAssistant). Uninstall CameraPlus if present.
+ 4. Open Camera2.sln in Visual Studio.
+ 5. Select the "Release" configuration and the "x64" platform.
+ 6. Build > Build Solution.
+ 7. If Beat Saber is closed, the .dll is copied to Beat Saber\Plugins
+    automatically. Otherwise copy bin\Camera2.dll there by hand.
+ 8. Start the game. Camera2 should show up in the mods list.

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://raw.githubusercontent.com/bsmg/BSIPA-MetadataFileSchema/master/Schema.json",
+  "id": "BeatSaberPlaylistsLib",
+  "name": "BeatSaberPlaylistsLib",
+  "author": "",
+  "version": "0.0.0",
+  "description": "",
+  "gameVersion": "1.46.0",
+  "dependsOn": {
+    "BSIPA": "^4.2.1",
+    "SongCore": "^3.16.0",
+    "System.IO.Compression": "^4.6.57"
+  }
+}
