@@ -34,7 +34,7 @@ namespace BeatVoiceChat.Audio
         private const int TargetSampleRate = 16000;
         private const int FrameSamples = 320; // 20 ms at 16 kHz
 
-        private readonly IBeatSaberMultiplayerSessionManager _sessionManager;
+        private readonly IMultiplayerSessionManager _sessionManager;
         private readonly MpPacketSerializer _packetSerializer;
         private readonly SiraLog _log;
 
@@ -61,7 +61,7 @@ namespace BeatVoiceChat.Audio
         public event Action? PlayersChanged;
 
         public VoiceManager(
-            IBeatSaberMultiplayerSessionManager sessionManager,
+            IMultiplayerSessionManager sessionManager,
             MpPacketSerializer packetSerializer,
             SiraLog log)
         {
@@ -370,7 +370,7 @@ namespace BeatVoiceChat.Audio
             return vp;
         }
 
-        private void OnPlayerConnected(IBeatSaberConnectedPlayer player)
+        private void OnPlayerConnected(IConnectedPlayer player)
         {
             if (player != null && !player.isMe)
             {
@@ -379,7 +379,7 @@ namespace BeatVoiceChat.Audio
             }
         }
 
-        private void OnPlayerDisconnected(IBeatSaberConnectedPlayer player)
+        private void OnPlayerDisconnected(IConnectedPlayer player)
         {
             if (player != null && _players.TryGetValue(player.userId, out var vp))
             {
