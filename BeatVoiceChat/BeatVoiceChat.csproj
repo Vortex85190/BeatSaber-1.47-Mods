@@ -9,6 +9,7 @@
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <BeatSaberDir Condition="'$(BeatSaberDir)' == ''">D:\BSManager\BSInstances\Beat Saber</BeatSaberDir>
+    <DefineConstants Condition="Exists('$(BeatSaberDir)\Beat Saber_Data\Managed\BeatSaber.Multiplayer.Core.dll')">$(DefineConstants);BS_1_47</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

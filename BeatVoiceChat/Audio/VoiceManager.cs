@@ -8,6 +8,11 @@ using SiraUtil.Logging;
 using UnityEngine;
 using UnityEngine.XR;
 using Zenject;
+#if BS_1_47
+using SessionMgr = IBeatSaberMultiplayerSessionManager;
+#else
+using SessionMgr = IMultiplayerSessionManager;
+#endif
 
 namespace BeatVoiceChat.Audio
 {
@@ -34,7 +39,7 @@ namespace BeatVoiceChat.Audio
         private const int TargetSampleRate = 16000;
         private const int FrameSamples = 320; // 20 ms at 16 kHz
 
-        private readonly IMultiplayerSessionManager _sessionManager;
+        private readonly SessionMgr _sessionManager;
         private readonly MpPacketSerializer _packetSerializer;
         private readonly SiraLog _log;
 
@@ -61,7 +66,7 @@ namespace BeatVoiceChat.Audio
         public event Action? PlayersChanged;
 
         public VoiceManager(
-            IMultiplayerSessionManager sessionManager,
+            SessionMgr sessionManager,
             MpPacketSerializer packetSerializer,
             SiraLog log)
         {
