@@ -1,0 +1,10 @@
+C:\Users\megab\source\repos\BeatSaber-1.47-Mods\NoChromaGLSUpdate\bin\Release\net472\NoChromaGLSUpdate.dll
+C:\Users\megab\source\repos\BeatSaber-1.47-Mods\NoChromaGLSUpdate\bin\Release\net472\NoChromaGLSUpdate.pdb
+C:\Users\megab\source\repos\BeatSaber-1.47-Mods\NoChromaGLSUpdate\obj\Release\net472\NoChromaGLSUpdate.csproj.AssemblyReference.cache
+C:\Users\megab\source\repos\BeatSaber-1.47-Mods\NoChromaGLSUpdate\obj\Release\net472\NoChromaGLSUpdate.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\megab\source\repos\BeatSaber-1.47-Mods\NoChromaGLSUpdate\obj\Release\net472\NoChromaGLSUpdate.AssemblyInfoInputs.cache
+C:\Users\megab\source\repos\BeatSaber-1.47-Mods\NoChromaGLSUpdate\obj\Release\net472\NoChromaGLSUpdate.AssemblyInfo.cs
+C:\Users\megab\source\repos\BeatSaber-1.47-Mods\NoChromaGLSUpdate\obj\Release\net472\NoChromaGLSUpdate.csproj.CoreCompileInputs.cache
+C:\Users\megab\source\repos\BeatSaber-1.47-Mods\NoChromaGLSUpdate\obj\Release\net472\NoChromaGLSUpdate.sourcelink.json
+C:\Users\megab\source\repos\BeatSaber-1.47-Mods\NoChromaGLSUpdate\obj\Release\net472\NoChromaGLSUpdate.dll
+C:\Users\megab\source\repos\BeatSaber-1.47-Mods\NoChromaGLSUpdate\obj\Release\net472\NoChromaGLSUpdate.pdb

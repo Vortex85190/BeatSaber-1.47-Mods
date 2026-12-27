@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/bsmg/BSIPA-MetadataFileSchema/master/Schema.json",
+  "id": "NoChromaGLSUpdate",
+  "name": "NoChromaGLSUpdate",
+  "author": "Vortex85190",
+  "version": "1.0.0",
+  "description": "Disables the in-game ChromaGLS update notification banner and startup update check.",
+  "gameVersion": "1.47.0",
+  "dependsOn": {
+    "BSIPA": "^4.2.0"
+  },
+  "loadAfter": [
+    "ChromaGLS"
+  ]
+}
