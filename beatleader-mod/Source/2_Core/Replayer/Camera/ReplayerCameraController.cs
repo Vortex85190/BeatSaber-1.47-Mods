@@ -160,10 +160,24 @@ namespace BeatLeader.Replayer {
             _originalCamera = _smoothCamera._mainCamera;
             var mainCamera = _originalCamera.GetComponent<Camera>();
             Camera.depthTextureMode = mainCamera.depthTextureMode;
+            Camera.clearFlags = CameraClearFlags.SolidColor;
+            Camera.backgroundColor = Color.black;
+            Camera.allowHDR = mainCamera.allowHDR;
+            Camera.allowMSAA = mainCamera.allowMSAA;
             if (mainCamera.TryGetComponent<UniversalAdditionalCameraData>(out var mainCameraData)) {
-                Camera.GetUniversalAdditionalCameraData().requiresDepthTexture = mainCameraData.requiresDepthTexture;
+                var camData = Camera.GetUniversalAdditionalCameraData();
+                camData.requiresDepthTexture = mainCameraData.requiresDepthTexture;
+                camData.requiresColorTexture = mainCameraData.requiresColorTexture;
+                camData.renderPostProcessing = mainCameraData.renderPostProcessing;
+                camData.volumeLayerMask = mainCameraData.volumeLayerMask;
+                camData.volumeTrigger = mainCameraData.volumeTrigger;
+                camData.antialiasing = mainCameraData.antialiasing;
+                camData.stopNaN = mainCameraData.stopNaN;
+                camData.dithering = mainCameraData.dithering;
             }
-            if (!InputUtils.UsesFPFC) {
+            if (InputUtils.UsesFPFC) {
+                Camera.depth = mainCamera.depth + 1f;
+            } else {
                 PatchSmoothCamera();
             }
 

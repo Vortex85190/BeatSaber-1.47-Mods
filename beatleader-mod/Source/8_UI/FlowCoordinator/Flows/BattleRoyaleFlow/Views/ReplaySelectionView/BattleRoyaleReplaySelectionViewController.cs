@@ -83,8 +83,9 @@ namespace BeatLeader.UI.Hub {
 
         private void HandleHostNavigationRequested(IBattleRoyaleReplay replay) {
             var list = _replayLaunchPanel.ReplaysList;
-            list.ScrollTo(replay.ReplayHeader);
-            list.Select(replay.ReplayHeader);
+            var listType = list.GetType();
+            listType.GetMethod("ScrollTo", new[] { typeof(BeatLeader.Models.IReplayHeader), typeof(bool) })?.Invoke(list, new object[] { replay.ReplayHeader, true });
+            listType.GetMethod("Select", new[] { typeof(BeatLeader.Models.IReplayHeader) })?.Invoke(list, new object[] { replay.ReplayHeader });
         }
         
         private void HandleReplayAdded(IBattleRoyaleReplay replay, object caller) {

@@ -64,8 +64,9 @@ namespace BeatLeader.UI.Hub {
             _replaysList.Refresh();
 
             if (_navigateHeader != null) {
-                _replaysList.Select(_navigateHeader);
-                _replaysList.ScrollTo(_navigateHeader);
+                var listType = _replaysList.GetType();
+                listType.GetMethod("Select", new[] { typeof(BeatLeader.Models.IReplayHeader) })?.Invoke(_replaysList, new object[] { _navigateHeader });
+                listType.GetMethod("ScrollTo", new[] { typeof(BeatLeader.Models.IReplayHeader), typeof(bool) })?.Invoke(_replaysList, new object[] { _navigateHeader, true });
             }
 
             _listIsDirty = false;

@@ -32,11 +32,13 @@ namespace BeatLeader.Replayer {
             LeftHand = Instantiate(menuHandsTransform.Find("ControllerLeft")).GetComponent<VRController>();
             RightHand = Instantiate(menuHandsTransform.Find("ControllerRight")).GetComponent<VRController>();
 
-            ((VRControllersValueSettingsOffsets)LeftHand._transformOffset).SetField("_settingsManager", _settingsManager);
-            ((VRControllersValueSettingsOffsets)RightHand._transformOffset).SetField("_settingsManager", _settingsManager);
-
-            ((VRControllersValueSettingsOffsets)LeftHand._transformOffset).SetField("_controllersProfile", _controllersProfile);
-            ((VRControllersValueSettingsOffsets)RightHand._transformOffset).SetField("_controllersProfile", _controllersProfile);
+            var offsetsType = typeof(VRControllersValueSettingsOffsets);
+            var settingsField = HarmonyLib.AccessTools.Field(offsetsType, "_settingsManager");
+            var profileField = HarmonyLib.AccessTools.Field(offsetsType, "_controllersProfile");
+            settingsField?.SetValue(LeftHand._transformOffset, _settingsManager);
+            settingsField?.SetValue(RightHand._transformOffset, _settingsManager);
+            profileField?.SetValue(LeftHand._transformOffset, _controllersProfile);
+            profileField?.SetValue(RightHand._transformOffset, _controllersProfile);
 
             _diContainer.InjectComponentsInChildren(LeftHand.gameObject);
             _diContainer.InjectComponentsInChildren(RightHand.gameObject);

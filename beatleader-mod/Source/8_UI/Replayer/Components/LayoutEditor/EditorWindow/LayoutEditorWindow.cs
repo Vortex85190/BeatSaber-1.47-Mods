@@ -267,7 +267,7 @@ namespace BeatLeader.Components {
             _selectedComponent.LayoutData.layer += layer;
             _selectedComponent.ApplyLayoutData();
             _layoutEditorComponentsList.Refresh();
-            _layoutEditorComponentsList.Select(_selectedComponent);
+            _layoutEditorComponentsList.GetType().GetMethod("Select", new[] { typeof(BeatLeader.Components.ILayoutComponent) })?.Invoke(_layoutEditorComponentsList, new object[] { _selectedComponent });
             RefreshLayerButtons();
         }
 
@@ -287,7 +287,7 @@ namespace BeatLeader.Components {
             if (component == null) {
                 _layoutEditorComponentsList.ClearSelection();
             } else if (!_applyingSelection) {
-                _layoutEditorComponentsList.Select(component);
+                _layoutEditorComponentsList.GetType().GetMethod("Select", new[] { typeof(BeatLeader.Components.ILayoutComponent) })?.Invoke(_layoutEditorComponentsList, new object[] { component });
             }
         }
 

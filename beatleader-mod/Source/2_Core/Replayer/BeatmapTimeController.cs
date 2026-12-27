@@ -66,6 +66,11 @@ namespace BeatLeader.Replayer {
             _callbacksInTimes = _beatmapCallbacksController
                 .GetField<Dictionary<float, CallbacksInTime>, BeatmapCallbacksController>("_callbacksInTimes");
             _audioTimeSyncController.Start();
+            AudioListener.pause = false;
+            if (_beatmapAudioSource != null) {
+                _beatmapAudioSource.mute = false;
+                Plugin.Log.Notice($"[BeatmapTimeController] AudioSource: playing={_beatmapAudioSource.isPlaying}, vol={_beatmapAudioSource.volume}, mute={_beatmapAudioSource.mute}, listenerPause={AudioListener.pause}, listenerVol={AudioListener.volume}");
+            }
         }
 
         private void OnDestroy() {
