@@ -1,0 +1,7 @@
+﻿<bg xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://monkeymanboy.github.io/BSML-Docs/BSMLSchema.xsd">
+  <tab-selector id="tab-selector" tab-tag="team-tab" anchor-pos-y="-4" size-delta-x="30" size-delta-y="11.3" />
+  <macro.for-each hosts="team-hosts" pass-back-tags="true">
+    <tab id="tab-root" tags="team-tab" tab-name="~team-name">
+    </tab>
+  </macro.for-each>
+</bg>

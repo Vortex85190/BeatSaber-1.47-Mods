@@ -67,6 +67,20 @@ namespace BeatLeader.Replayer {
                 .GetField<Dictionary<float, CallbacksInTime>, BeatmapCallbacksController>("_callbacksInTimes");
             _audioTimeSyncController.Start();
             AudioListener.pause = false;
+            // In Beat Saber 1.46+/1.47, the game's only AudioListener lives under MainCamera,
+            // which may be disabled during replay (e.g. by Camera2/ReplayerCameraController).
+            var listeners = FindObjectsOfType<AudioListener>();
+            bool hasActiveListener = false;
+            for (int i = 0; i < listeners.Length; i++) {
+                if (listeners[i] != null && listeners[i].isActiveAndEnabled) {
+                    hasActiveListener = true;
+                    break;
+                }
+            }
+            if (!hasActiveListener) {
+                gameObject.AddComponent<AudioListener>();
+                Plugin.Log.Notice("[BeatmapTimeController] Added fallback AudioListener for replay audio.");
+            }
             if (_beatmapAudioSource != null) {
                 _beatmapAudioSource.mute = false;
                 Plugin.Log.Notice($"[BeatmapTimeController] AudioSource: playing={_beatmapAudioSource.isPlaying}, vol={_beatmapAudioSource.volume}, mute={_beatmapAudioSource.mute}, listenerPause={AudioListener.pause}, listenerVol={AudioListener.volume}");
