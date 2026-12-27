@@ -32,6 +32,7 @@ namespace ScoreSaber.Features.Replays.Playback {
         private readonly List<IScroller> _scrollers;
         private readonly AudioManager _audioManager;
         private readonly IGamePause _gamePause;
+        private readonly PauseController _pauseController;
         private readonly float _failLimit;
         private readonly float _recordedEndTime;
         private AudioTimeSyncController.InitData _audioInitData;
@@ -48,6 +49,7 @@ namespace ScoreSaber.Features.Replays.Playback {
             BeatmapCallbacksController.InitData initData,
             BeatmapCallbacksController beatmapObjectCallbackController,
             [InjectOptional] IGamePause gamePause,
+            [InjectOptional] PauseController pauseController,
             [InjectOptional] ReplayFile replayFile) {
 
             _scrollers = scrollers;
@@ -58,6 +60,7 @@ namespace ScoreSaber.Features.Replays.Playback {
             _beatmapObjectCallbackController = beatmapObjectCallbackController;
             _audioManager = noteCutSoundEffectManager._audioManager;
             _gamePause = gamePause;
+            _pauseController = pauseController;
             bool canPlayPastFail = replayFile != null && replayFile.metadata.Modifiers?.Contains("NF") == true;
             _failLimit = replayFile != null && !canPlayPastFail && replayFile.metadata.FailTime > 0f ? replayFile.metadata.FailTime : 0f;
             _recordedEndTime = replayFile?.poseKeyframes != null && replayFile.poseKeyframes.Count > 0
@@ -90,18 +93,26 @@ namespace ScoreSaber.Features.Replays.Playback {
 
         public void Tick() {
             if (_gamePause?.isPaused == true) {
-                if (!_autoResumedInitialPause && audioTimeSyncController != null && audioTimeSyncController.songTime < 0.25f) {
+                if (!_autoResumedInitialPause && audioTimeSyncController != null && audioTimeSyncController.songTime < 0.5f) {
                     _autoResumedInitialPause = true;
-                    _gamePause.Resume();
-                    if (!audioTimeSyncController.IsPlaying()) {
-                        audioTimeSyncController.Resume();
+                    AudioListener.pause = false;
+                    if (_pauseController != null) {
+                        var m = typeof(PauseController).GetMethod(
+                            "HandlePauseMenuManagerDidPressContinueButton",
+                            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+                        if (m != null) {
+                            m.Invoke(_pauseController, null);
+                        } else {
+                            _gamePause.Resume();
+                        }
+                    } else {
+                        _gamePause.Resume();
                     }
                 }
                 return;
             }
-            if (!_autoResumedInitialPause && audioTimeSyncController != null && audioTimeSyncController.songTime < 0.25f && !audioTimeSyncController.IsPlaying()) {
-                _autoResumedInitialPause = true;
-                audioTimeSyncController.StartSong();
+            if (AudioListener.pause) {
+                AudioListener.pause = false;
             }
 
             int index = TimeJumpKeyIndex();

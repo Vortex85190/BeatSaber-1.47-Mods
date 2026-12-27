@@ -8,8 +8,9 @@ namespace LeaderboardCore.HarmonyPatches
     internal class PanelView_Show
     {
 		public static event Action ViewActivated;
+		private static bool Prepare() => TargetMethod() != null;
 		private static MethodBase TargetMethod() => 
-			Plugin.Instance.scoreSaber.Assembly.GetType("ScoreSaber.UI.Leaderboard.PanelView").GetMethod("Show", BindingFlags.Instance | BindingFlags.Public);
+			Plugin.Instance?.scoreSaber?.Assembly?.GetType("ScoreSaber.UI.Leaderboard.PanelView")?.GetMethod("Show", BindingFlags.Instance | BindingFlags.Public);
 
 		private static void Postfix()
 		{

@@ -88,6 +88,11 @@ namespace ScoreSaber.Features.Replays.Playback {
             };
             spectatorObject.transform.rotation = rotation;
             _spectatorCamera.SetHeadsetRendering(true);
+            if (initialFPFCState) {
+                // In FPFC (no VR headset), rendering both _desktopCamera and _spectatorCamera to the monitor causes a double image.
+                _spectatorCamera.enabled = false;
+            }
+            AudioListener.pause = false;
             _mainCamera.CopyTrackedPoseDriverTo(_spectatorCamera);
             _mainCamera.RebuildDepthTextureControllerFor(_spectatorCamera);
 
