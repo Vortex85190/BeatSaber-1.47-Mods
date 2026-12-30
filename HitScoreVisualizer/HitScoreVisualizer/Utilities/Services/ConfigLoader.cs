@@ -125,7 +125,7 @@ public class ConfigLoader : IInitializable
 			}
 
 			Plugin.Log.Info($"Saving config {config.ConfigName}");
-			await using var streamWriter = config.File.CreateText();
+			using var streamWriter = config.File.CreateText();
 			var content = JsonConvert.SerializeObject(config.Config, Formatting.Indented, configSerializerSettings);
 			await streamWriter.WriteAsync(content);
 		}

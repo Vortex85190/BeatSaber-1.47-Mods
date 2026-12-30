@@ -49,8 +49,10 @@ internal static class DirectionConversion
 		var closestDot = Mathf.NegativeInfinity;
 		var result = Direction.None;
 
-		foreach (var (direction, normal) in NormalsMap)
+		foreach (var kv in NormalsMap)
 		{
+			var direction = kv.Key;
+			var normal = kv.Value;
 			var dot = Vector3.Dot(cutNormal, normal);
 			var dotValue = Math.Abs(dot);
 			if (!(dotValue > closestDot))

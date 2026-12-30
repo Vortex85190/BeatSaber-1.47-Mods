@@ -33,7 +33,7 @@ internal class RandomScoreGenerator
 	{
 		return x >= max ? max
 			: x <= 0 ? 0
-			: Mathf.RoundToInt(Mathf.Sqrt(Mathf.Pow(max, 2) - MathF.Pow(x - max, 2)));
+			: Mathf.RoundToInt(Mathf.Sqrt(Mathf.Pow(max, 2) - Mathf.Pow(x - max, 2)));
 	}
 
 	private static int GetWeightedScoreExponential(float x, int max)

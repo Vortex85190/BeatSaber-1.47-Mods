@@ -146,7 +146,8 @@ namespace LeaderboardCore.Models.UI.ViewControllers
         [UIAction("#post-parse")]
         public virtual void Parsed()
         {
-            _background = outer.Background as ImageView;
+            var bgProp = typeof(Backgroundable).GetProperty("Background") ?? typeof(Backgroundable).GetProperty("background");
+            _background = bgProp?.GetValue(outer) as ImageView;
 
             // show some actual color
             _background.material = BeatSaberMarkupLanguage.Utilities.ImageResources.NoGlowMat;
@@ -166,7 +167,9 @@ namespace LeaderboardCore.Models.UI.ViewControllers
             if (!_parsedCustomBSML)
             {
                 _parsedCustomBSML = true;
-                BSMLParser.Instance.Parse(customBSML, panelCustom, customHost);
+                var parserProp = typeof(BSMLParser).GetProperty("Instance") ?? typeof(BSMLParser).GetProperty("instance");
+                var parser = parserProp?.GetValue(null) as BSMLParser;
+                parser?.Parse(customBSML, panelCustom, customHost);
             }
         }
     }

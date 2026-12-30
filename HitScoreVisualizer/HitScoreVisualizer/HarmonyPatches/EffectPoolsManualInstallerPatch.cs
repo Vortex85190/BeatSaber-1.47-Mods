@@ -24,7 +24,11 @@ internal class EffectPoolsManualInstallerPatch : IAffinity
 	{
 		var text = ____flyingScoreEffectPrefab._text;
 		text.richText = true;
+#if NETFRAMEWORK
+		text.enableWordWrapping = false;
+#else
 		text.textWrappingMode = TextWrappingModes.NoWrap;
+#endif
 		text.overflowMode = TextOverflowModes.Overflow;
 
 		// Configure font shader and italics

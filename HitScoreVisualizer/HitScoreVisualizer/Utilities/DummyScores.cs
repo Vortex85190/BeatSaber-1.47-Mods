@@ -10,9 +10,16 @@ internal static class DummyScores
 	private static NoteCutInfo? dummyChainNote;
 	private static NoteCutInfo? dummyChainLink;
 
+	private static NoteData.ScoringType ParseScoringType(string modernName, string legacyName)
+	{
+		if (System.Enum.TryParse<NoteData.ScoringType>(modernName, out var v)) return v;
+		if (System.Enum.TryParse<NoteData.ScoringType>(legacyName, out var legacy)) return legacy;
+		return NoteData.ScoringType.Normal;
+	}
+
 	private static NoteData DummyNormalNoteData { get; } = NoteData.CreateBasicNoteData(0, 0, 0, 0, 0, 0, 0);
-	private static NoteData DummyChainNoteData { get; } = new(0, 0, 0, 0, 0, 0, NoteData.GameplayType.BurstSliderHead, NoteData.ScoringType.ChainHead, 0, 0, 0, 0, 0, 0, 0, 0);
-	private static NoteData DummyChainLinkData { get; } = new(0, 0, 0, 0, 0, 0, NoteData.GameplayType.BurstSliderElement, NoteData.ScoringType.ChainLink, 0, 0, 0, 0, 0, 0, 0, 0);
+	private static NoteData DummyChainNoteData { get; } = new(0, 0, 0, 0, 0, 0, NoteData.GameplayType.BurstSliderHead, ParseScoringType("ChainHead", "BurstSliderHead"), 0, 0, 0, 0, 0, 0, 0, 0);
+	private static NoteData DummyChainLinkData { get; } = new(0, 0, 0, 0, 0, 0, NoteData.GameplayType.BurstSliderElement, ParseScoringType("ChainLink", "BurstSliderElement"), 0, 0, 0, 0, 0, 0, 0, 0);
 
 	public static NoteCutInfo Normal => dummyNormalNote ??= CreateInfo(DummyNormalNoteData);
 	public static NoteCutInfo ChainHead => dummyChainNote ??= CreateInfo(DummyChainNoteData);
