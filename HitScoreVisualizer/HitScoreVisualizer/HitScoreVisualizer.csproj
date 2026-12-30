@@ -7,6 +7,7 @@
 		<LangVersion>latest</LangVersion>
 		<Nullable>enable</Nullable>
 		<TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+		<DefineConstants Condition="!Exists('$(BeatSaberDir)\Beat Saber_Data\Managed\OculusStudios.MetaNetworking.Utils.dll')">$(DefineConstants);BS_1_44</DefineConstants>
 		
 		
 		
@@ -40,7 +41,7 @@
 			<HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\BeatSaber.ViewSystem.dll</HintPath>
 			<Private>false</Private>
 		</Reference>
-		<Reference Include="BGLib.DotnetExtension">
+		<Reference Include="BGLib.DotnetExtension" Condition="Exists('$(BeatSaberDir)\Beat Saber_Data\Managed\BGLib.DotnetExtension.dll')">
 			<HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\BGLib.DotnetExtension.dll</HintPath>
 			<Private>false</Private>
 		</Reference>
@@ -82,7 +83,11 @@
 		</Reference>
 		
 		
-		<Reference Include="Newtonsoft.Json">
+		<Reference Include="Newtonsoft.Json" Condition="Exists('$(BeatSaberDir)\Libs\Newtonsoft.Json.dll')">
+			<HintPath>$(BeatSaberDir)\Libs\Newtonsoft.Json.dll</HintPath>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="Newtonsoft.Json" Condition="!Exists('$(BeatSaberDir)\Libs\Newtonsoft.Json.dll')">
 			<HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\Newtonsoft.Json.dll</HintPath>
 			<Private>false</Private>
 		</Reference>

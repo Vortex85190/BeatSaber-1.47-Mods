@@ -31,6 +31,9 @@ internal class FlyingScoreEffectPatch : IAffinity
 		var (text, color) = config.Judge(in judgmentDetails);
 		__instance._text.text = text;
 		__instance._color = color;
+#if BS_1_44
+		__instance._text.color = color;
+#endif
 		__instance._cutScoreBuffer = cutScoreBuffer;
 		__instance._maxCutDistanceScoreIndicator.enabled = false;
 		__instance._colorAMultiplier = 1f;
@@ -72,6 +75,9 @@ internal class FlyingScoreEffectPatch : IAffinity
 		var (text, color) = config.Judge(in judgmentDetails);
 		__instance._text.text = text;
 		__instance._color = color;
+#if BS_1_44
+		__instance._text.color = new Color(color.r, color.g, color.b, __instance._text.color.a);
+#endif
 
 		return false;
 	}
@@ -84,12 +90,16 @@ internal class FlyingScoreEffectPatch : IAffinity
 		var (text, color) = config.Judge(in judgmentDetails);
 		__instance._text.text = text;
 		__instance._color = color;
+#if BS_1_44
+		__instance._text.color = new Color(color.r, color.g, color.b, __instance._text.color.a);
+#endif
 	}
 
 	[AffinityPostfix]
 	[AffinityPatch(typeof(FlyingScoreEffect), nameof(FlyingScoreEffect.ManualUpdate))]
 	internal void ManualUpdate(FlyingScoreEffect __instance)
 	{
+#if !BS_1_44
 		foreach (var subText in __instance._text.m_subTextObjects)
 		{
 			if (subText != null)
@@ -97,5 +107,10 @@ internal class FlyingScoreEffectPatch : IAffinity
 				subText.renderer.SetPropertyBlock(FlyingScoreEffect._materialPropertyBlock);
 			}
 		}
+#else
+		var c = __instance._color;
+		c.a = __instance._text.color.a;
+		__instance._text.color = c;
+#endif
 	}
 }
